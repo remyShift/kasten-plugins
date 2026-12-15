@@ -8,6 +8,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const out = `${root}.cache-e2e`;
 /** The tab each plugin gets, as a user would set it in Kasten's settings. */
 const tabs = {
+  // A folder the vault does not have yet: creating the timetable creates it.
+  timetable: { tabLabel: 'Ma semaine', folder: 'Planning' },
   tracking: { tabLabel: 'Tracking', folder: 'Projects/Job search' },
 };
 

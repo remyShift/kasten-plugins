@@ -25,7 +25,7 @@ Report a verdict with the evidence for each point. Merging is the owner's.
 
 ## Official plugins
 
-- Each is a pnpm workspace in `plugins/<id>/`, with its own README, dependencies and strings. It reaches Kasten through its port only, never through Kasten's code.
+- Each is a pnpm workspace in `plugins/<id>/`, with its own README, dependencies and strings. It reaches Kasten through its port only, never through Kasten's code. An ADR named in its comments is one of Kasten's.
 - The clean code rules are Kasten's (`eslint.config.mjs`), with no baseline: new code passes every rule.
 - `pnpm e2e` runs the built plugins in the Kasten that `package.json` pins from npm. A change in Kasten that breaks a plugin shows here only once that version is raised, so raise it with each Kasten release. A plugin that needs a newer Kasten waits for its release.
 - Specs that write into the test vault go in `e2e/*-writes.spec.ts`, which run after the others. A new plugin gets its tab in `e2e/prepare.mjs`.

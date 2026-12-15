@@ -1,0 +1,10 @@
+{
+  "id": "timetable",
+  "name": "Timetable",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "settings": [
+    { "key": "note", "label": { "en": "Note (Timetable by default)", "fr": "Fiche (Emploi du temps par défaut)" } }
+  ],
+  "contributions": [{ "type": "tab", "entry": "index.html" }]
+}
