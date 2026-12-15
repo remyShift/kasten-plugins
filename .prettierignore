@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+*.md
+# The registry's own files, kept as their authors and the check wrote them.
+plugins.json
+plugins.schema.json
+scripts
+.github
+.cache-e2e
