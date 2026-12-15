@@ -2,6 +2,17 @@
   "$schema": "./plugins.schema.json",
   "plugins": [
     {
+      "id": "timetable",
+      "name": "Timetable",
+      "author": "remyShift",
+      "description": "Your typical week as an hour grid, the same every week, kept as a markdown table in one note that Obsidian edits too.",
+      "repository": "https://github.com/remyShift/kasten-plugins",
+      "version": "1.0.0",
+      "apiVersion": 2,
+      "archive": "https://github.com/remyShift/kasten-plugins/releases/download/timetable-v1.0.0/timetable.tar.gz",
+      "hash": "e2fc4dd4de5d0ac596109c7f9303b6a70418eeff7dabddc08bf96fc2fe39bafe"
+    },
+    {
       "id": "tracking",
       "name": "Tracking",
       "author": "remyShift",
