@@ -33,7 +33,7 @@ const SHA_256 = /^[0-9a-f]{64}$/;
 const TEXT_FIELDS = ['name', 'author', 'description', 'version'];
 const PINNED_FIELDS = ['version', 'apiVersion', 'archive', 'hash'];
 // As Kasten's manifest.ts: the API versions Kasten speaks, raised here when Kasten adds one.
-const KNOWN_API_VERSIONS = [1];
+const KNOWN_API_VERSIONS = [1, 2];
 const SETTING_KEY = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
 const TAB_KEYS = new Set(['tabLabel', 'folder']);
 

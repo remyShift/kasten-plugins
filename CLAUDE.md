@@ -19,6 +19,7 @@ The check proves the archive is the one the entry names; the review is about wha
 3. Account for every file of the archive: built from that source, or explained.
 4. For an update, read the whole diff since the last reviewed version's tag.
 5. List every `openLink` call, every navigation and every note property written, each with what it carries: these are the ways out of the sandbox.
+6. On API v2, list every `setBody` and `createNote` call too, with how the text it sends is built from the one it read: a body is replaced whole, so whatever the plugin drops is lost.
 
 Report a verdict with the evidence for each point. Merging is the owner's.
 

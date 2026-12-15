@@ -46,7 +46,7 @@ Installing a plugin only puts its files in Kasten's `plugins/` folder. Users sti
    }
    ```
 
-The `id` is the plugin's folder name and the `id` of its manifest: lower case letters, digits and dashes. `version` and `apiVersion` are those of the manifest: a Kasten that does not speak the plugin's API shows it as needing a newer Kasten, without downloading anything. Keep entries in id order.
+The `id` is the plugin's folder name and the `id` of its manifest: lower case letters, digits and dashes. `version` and `apiVersion` are those of the manifest: a Kasten that does not speak the plugin's API shows it as needing a newer Kasten, without downloading anything. Use `1` unless your plugin writes the text of notes or creates some: that takes `2`, from Kasten 0.5.0 on (Kasten's ADR 0035), and Kasten tells users so before they activate it. Keep entries in id order.
 
 ## Updating a plugin
 
@@ -62,7 +62,8 @@ The check proves the archive is the one the entry names. The review is about wha
 
 - The archive is built from the source at the release's tag, and the repository says how to build it. A minified bundle with no source is refused.
 - The plugin does what its description says, on the notes of its folder, and nothing else. It sends nothing anywhere: its frame cannot fetch, but it could still try to carry data out in a link it opens or a page it navigates to.
-- It talks to Kasten only through the documented messages, and asks for no setting it does not use.
+- It talks to Kasten only through the documented messages, and asks for no setting it does not use. It speaks API v2 only if it needs to write the text of notes.
+- A plugin on API v2 keeps what the user wrote: it changes only its own part of a note, gives `setBody` the version it read, and takes a refusal as one instead of writing again over the new text. Its tests show it.
 - An update's diff since the last reviewed version reads clearly.
 
 A pull request that does not pass the check, or that changes more than its own entry, is not reviewed.
