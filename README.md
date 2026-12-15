@@ -48,7 +48,7 @@ Publish a new release with its own archive, then open a pull request that change
 
 ## What the check does
 
-`.github/workflows/check.yml` runs on every pull request. It checks every entry's fields, then, for each entry added or changed, downloads its archive, reads it the way Kasten does (regular files only, no link, no path leaving the archive; hidden files are left out), hashes it the way Kasten does, and reads its manifest against the entry. A changed hash needs a new version.
+`.github/workflows/check.yml` runs on every pull request. It checks every entry's fields, then, for each entry added or changed, downloads its archive, reads it the way Kasten does (regular files only, no link, no path leaving the archive; hidden files are left out), hashes it the way Kasten does, and reads its manifest against the entry. A changed hash needs a new version. A second job checks Kasten out and runs Kasten's own test of the script against the script in the pull request, so the check never drifts from what Kasten reads.
 
 ## What the review checks
 
