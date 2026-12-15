@@ -4,6 +4,7 @@ The plugins [Kasten](https://github.com/remyShift/kasten) offers to install from
 
 This repository also holds the source of the official plugins, those written by Kasten's author, in `plugins/`:
 
+- [Timetable](plugins/timetable/README.md): your typical week as an hour grid, kept in one note.
 - [Tracking](plugins/tracking/README.md): a small CRM over one folder.
 
 Anyone else's plugin keeps its source in its author's own public repository, and adds only its entry here.

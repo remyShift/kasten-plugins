@@ -1,0 +1,304 @@
+/*
+ * The plugin's copy of Kasten's design system "Le Fichier" (docs/design-system.md): the tokens with their
+ * light values and the primitives this view uses. Kasten's CSS does not reach the frame; `init` gives the
+ * tokens' values for the reader's lamp, set on :root under these same names, so they win over the values
+ * below (ADR 0031).
+ */
+@import 'tailwindcss';
+
+@custom-variant hover (&:hover);
+
+@theme static {
+  /* Colours */
+  --color-*: initial;
+  --color-desk: #e6dfd1;
+  --color-card: #fbf8f1;
+  --color-ink: #1d1a16;
+  --color-muted: #665e53;
+  --color-line: #d3cabb;
+  --color-rule: #d5dfe8;
+  --color-accent: #ff5a1f;
+  --color-on-accent: #1a0a02;
+  --color-accent-text: #b03a08;
+  /* The 2px border of what stands on a solid shadow. */
+  --color-edge: var(--color-ink);
+  --color-stamp: #a8340a;
+  --color-kraft: #f3e3c3;
+  --color-kraft-ink: #2a2116;
+  --color-kraft-line: #cdb88e;
+  --color-placeholder: #757575;
+  /* The solid black block under raised surfaces and buttons (the shadow-* tokens): the same in both themes. */
+  --color-solid-shadow: #000000;
+  /* Drawer colours, by the drawers' position (src/shared/ui/drawer-colors.ts), never by name. */
+  --color-drawer-1: var(--color-accent);
+  --color-drawer-2: #2f5fa8;
+  --color-drawer-3: #3c8c5a;
+  --color-drawer-4: #7650b8;
+  --color-drawer-5: #8a8378;
+  --color-drawer-6: #b5832a;
+  --color-drawer-7: #2a8a8a;
+  /* The red of a refusal or an alarm. */
+  --color-alarm: #b3261e;
+
+  /* Typefaces: the next/font variables set in src/app/layout.tsx. */
+  --font-*: initial;
+  --font-typewriter: var(--font-courier-prime), ui-monospace, monospace;
+  --font-grotesk: var(--font-space-grotesk), sans-serif;
+  /* A system monospace with box-drawing glyphs, so ASCII diagrams in notes stay aligned. */
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --default-font-family: var(--font-typewriter);
+  --default-mono-font-family: var(--font-code);
+
+  /* Type scale, in px: `text-13`. Sizes only, the line height is set apart (`leading-*`). */
+  --text-*: initial;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-23: 23px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-28: 28px;
+  --text-32: 32px;
+  --text-40: 40px;
+  --text-44: 44px;
+  --text-48: 48px;
+
+  --leading-*: initial;
+  --leading-none: 1;
+  --leading-tight: 1.1;
+  --leading-snug: 1.15;
+  --leading-cozy: 1.35;
+  --leading-normal: 1.5;
+  --leading-code: 1.6;
+  /* One line of ruled paper. */
+  --leading-rule: 32px;
+
+  --tracking-*: initial;
+  --tracking-tighter: -0.02em;
+  --tracking-tight: -0.01em;
+  --tracking-wide: 0.04em;
+  --tracking-wider: 0.06em;
+  --tracking-widest: 0.08em;
+  --tracking-plate: 0.12em;
+
+  /* Spacing stays on Tailwind's 4px scale (`p-4.5` is 18px); these are the named sizes. */
+  --spacing-gutter: 32px;
+  --spacing-rule: 32px;
+  --spacing-control-sm: 36px;
+  --spacing-control: 40px;
+  --spacing-control-lg: 42px;
+  --spacing-control-xl: 48px;
+
+  --container-*: initial;
+  --container-page: 1376px;
+
+  /* Neo-brutalist: no radius at all. Tailwind's radii are removed and none is added back. */
+  --radius-*: initial;
+
+  /* Shadows are solid and offset, never blurred: a block of --color-solid-shadow (black, in both themes) under the
+     element; orange is the accent, never a shadow. Surfaces sit 4px off the desk, buttons 3px so a press can sink
+     them, the items of a dense list 2px so a long one stays quiet; the names say what each is for. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --text-shadow-*: initial;
+  --shadow-raised: 4px 4px 0 var(--color-solid-shadow);
+  --shadow-button: 3px 3px 0 var(--color-solid-shadow);
+  --shadow-button-hover: 2px 2px 0 var(--color-solid-shadow);
+
+  /* Breakpoints are max-width cut-offs: `max-md:` is "760px and narrower". */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 761px;
+  --breakpoint-lg: 901px;
+  --breakpoint-xl: 1001px;
+  --breakpoint-2xl: 1201px;
+}
+
+@layer base {
+  /* The frame's own scrollbar (ADR 0031), thin and in the page's colours: the system's draws a white
+     track down the desk. Kasten cannot style it from outside the frame. */
+  html {
+    line-height: normal;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-muted) transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-typewriter);
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+@layer components {
+  /* Index card: the plain card surface, flat on the desk. Padding and accent edges are the caller's. */
+  .card {
+    background-color: var(--color-card);
+  }
+
+  /* Kraft: the brown folder paper, flat like a card. */
+  .kraft {
+    background-color: var(--color-kraft);
+    color: var(--color-kraft-ink);
+  }
+
+  /* A boxed form field. */
+  .field {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--color-line);
+    background-color: transparent;
+    color: var(--color-ink);
+  }
+
+  .field::placeholder {
+    color: var(--color-placeholder);
+  }
+
+  /* Card button: it stands on its shadow, slides into it hovered and sinks flat pressed. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--spacing-control);
+    padding: 0 16px;
+    border: 2px solid var(--color-edge);
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    font-family: var(--font-grotesk);
+    font-size: var(--text-14);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-button);
+  }
+
+  .btn:hover:not(:disabled) {
+    translate: 1px 1px;
+    box-shadow: var(--shadow-button-hover);
+  }
+
+  .btn:active:not(:disabled) {
+    translate: 3px 3px;
+    box-shadow: none;
+  }
+
+  /* The box moves but its hit area must not, or a press on its top or left edge would lose its click. */
+  .btn:hover:not(:disabled)::before {
+    content: '';
+    position: absolute;
+    inset: -3px -2px -2px -3px;
+  }
+
+  .btn:active:not(:disabled)::before {
+    inset: -5px -2px -2px -5px;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .btn-sm {
+    min-height: var(--spacing-control-sm);
+    padding: 0 14px;
+  }
+
+  /* A line at each hour of a day's column. */
+  .hour-lines {
+    background-image: linear-gradient(to top, var(--color-rule) 1px, transparent 1px);
+    background-size: 100% calc(100% / 24);
+  }
+
+  /* A slot filled with its activity's colour (`--tone`, set inline): an item of a dense list, so a thin
+     edge on a 2px shadow. The tone is mixed into the card so the ink reads on it in both themes. */
+  .slot-card {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-edge);
+    background-color: color-mix(in oklab, var(--tone) 26%, var(--color-card));
+    box-shadow: 2px 2px 0 var(--color-solid-shadow);
+  }
+
+  .slot-card:hover {
+    translate: 1px 1px;
+    box-shadow: 1px 1px 0 var(--color-solid-shadow);
+  }
+
+  /* Focused, or open in the form. */
+  .slot-card:has(> button:focus-visible),
+  .slot-card:has(> button[aria-expanded='true']) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .slot-card[data-lifted] {
+    box-shadow: 6px 6px 0 var(--color-solid-shadow);
+  }
+
+  /* It may cover the hatched place it cannot take, so it says so itself. */
+  .slot-card[data-lifted='refused'] {
+    outline: 2px dashed var(--color-alarm);
+    outline-offset: -2px;
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-alarm) 22%, var(--color-card)) 0 5px,
+      var(--color-card) 5px 11px
+    );
+  }
+
+  /* Where a dragged slot lands, hatched when another is in the way. */
+  .landing {
+    border: 2px dashed var(--color-accent);
+    background-color: color-mix(in oklab, var(--color-accent) 12%, var(--color-card));
+    color: var(--color-accent-text);
+  }
+
+  .landing[data-taken] {
+    border-color: var(--color-alarm);
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-alarm) 22%, var(--color-card)) 0 5px,
+      var(--color-card) 5px 11px
+    );
+    color: var(--color-alarm);
+  }
+
+  /* The current time, over the slots and under what is dragged. */
+  .now-line {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 3;
+    height: 2px;
+    background-color: var(--color-accent);
+    pointer-events: none;
+  }
+
+  .now-line::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    background-color: var(--color-accent);
+  }
+}
