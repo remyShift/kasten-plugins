@@ -29,3 +29,30 @@ jobs:
             echo '{ "plugins": [] }' > "$RUNNER_TEMP/base.json"
           fi
       - run: node scripts/check-entries.mjs plugins.json "$RUNNER_TEMP/base.json"
+
+  # The script reads archives, hashes and manifests as Kasten does; Kasten's own test of that agreement
+  # (src/plugins/registry-check.test.ts) runs here against the script this change brings.
+  same-reading-as-kasten:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: registry
+      - uses: actions/checkout@v4
+        with:
+          repository: remyShift/kasten
+          path: kasten
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: kasten/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: kasten/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: kasten
+      - run: pnpm exec vitest run src/plugins/registry-check.test.ts
+        working-directory: kasten
+        env:
+          KASTEN_REGISTRY_SCRIPT: ${{ github.workspace }}/registry/scripts/check-entries.mjs
