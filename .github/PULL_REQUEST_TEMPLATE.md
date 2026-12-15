@@ -1,12 +1,18 @@
-## Plugin
+## 🧠 tl;dr (too long; didn’t review)
 
-<!-- Its name, and what its tab shows in a sentence or two. -->
+<!-- Summarize this PR in 1–3 sentences.
+What’s changing, and why does it matter for the user? -->
 
-## Checklist
+## 📸 Visuals
 
-- [ ] One entry added or changed in `plugins.json`, nothing else.
-- [ ] The archive is attached to a release of the plugin's repository, and its `manifest.json` sits at its root.
-- [ ] `hash` is what `node scripts/check-entries.mjs --hash <archive>` prints.
-- [ ] An update raises `version`, here and in the manifest.
-- [ ] `apiVersion` is the manifest's.
-- [ ] The release's tag points at the source the archive was built from, and the repository says how to build it.
+<!-- Add any helpful visuals: screenshots, GIFs, or short screen recordings.
+Narrated recordings are encouraged for UX or flow changes. -->
+
+## 🧪 How to Test
+
+<!-- Describe how to confirm this works.
+A brief recording can also help demonstrate your implementation in action. -->
+
+## ⚠️ Notes / Gotchas (optional)
+
+<!-- Mention anything reviewers should keep in mind: known issues, edge cases, or tradeoffs. -->
