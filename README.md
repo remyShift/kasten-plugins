@@ -2,6 +2,12 @@
 
 The plugins [Kasten](https://github.com/remyShift/kasten) offers to install from its settings page. Kasten reads `plugins.json` from this repository's `main` branch; everything it installs is listed here, and nothing gets listed without a review.
 
+This repository also holds the source of the official plugins, those written by Kasten's author, in `plugins/`:
+
+- [Tracking](plugins/tracking/README.md): a small CRM over one folder.
+
+Anyone else's plugin keeps its source in its author's own public repository, and adds only its entry here.
+
 ## How it works
 
 Each entry in `plugins.json` pins one version of a plugin to the exact files that were reviewed: an archive's address and the hash of its files. Kasten downloads the archive, hashes the files in memory, and writes nothing unless the hash matches the entry and the manifest inside has the entry's id and version. An update is a new entry version with a new archive and a new hash, reviewed like the first: nothing an author changes after a merge reaches anyone until the next merge.
@@ -61,3 +67,27 @@ The check proves the archive is the one the entry names. The review is about wha
 - An update's diff since the last reviewed version reads clearly.
 
 A pull request that does not pass the check, or that changes more than its own entry, is not reviewed.
+
+## Working on the official plugins
+
+With Node 26 or later and pnpm:
+
+```sh
+pnpm install
+pnpm build         # each plugin, in its dist/
+pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
+pnpm e2e           # builds them, then runs them in the Kasten published on npm
+```
+
+The end-to-end specs start the `@remyshift/kasten` that `package.json` pins, on a copy of `e2e/vault`: the plugins are tested in what users have. They use port 3200, or the one `PLUGINS_E2E_PORT` names.
+
+To try your build in your own Kasten instead of the registry's, with `tracking` as the example:
+
+```sh
+pnpm --filter @kasten-plugins/tracking build
+rm -rf ~/.local/share/kasten/plugins/tracking
+mkdir -p ~/.local/share/kasten/plugins
+cp -R plugins/tracking/dist ~/.local/share/kasten/plugins/tracking
+```
+
+The old files go first, so none is left behind, and the settings page then asks you to accept the new ones.
