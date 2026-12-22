@@ -15,8 +15,8 @@ importers:
         specifier: ^1.66.0
         version: 1.66.0
       '@remyshift/kasten':
-        specifier: 0.7.1
-        version: 0.7.1(@babel/core@7.29.19)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.3)
+        specifier: 0.8.1
+        version: 0.8.1(@babel/core@7.29.19)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.3)
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -812,8 +812,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@remyshift/kasten@0.7.1':
-    resolution: {integrity: sha512-y0odAEsKN4N7j90h0M/cj/Y2bP++CHMYZUD0Cw53E9Zz8fGNw4sVvI31ySEDUgKvuhdQHNJBEHy1bbP805/F6w==}
+  '@remyshift/kasten@0.8.1':
+    resolution: {integrity: sha512-5nZtcg8CGQrMRH4pe/EaAqzzctTpyBE1YDWtP/yRRe7tGWPHNbcuIlbqNP63ZXoTuQ76C3q1CdXbtdeQ0tg6lQ==}
     engines: {node: '>=26'}
     hasBin: true
 
@@ -3601,7 +3601,7 @@ snapshots:
     dependencies:
       playwright: 1.66.0
 
-  '@remyshift/kasten@0.7.1(@babel/core@7.29.19)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.3)':
+  '@remyshift/kasten@0.8.1(@babel/core@7.29.19)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.3)':
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/lang-markdown': 6.5.3
