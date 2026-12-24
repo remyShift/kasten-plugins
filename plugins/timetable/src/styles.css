@@ -5,6 +5,10 @@
  * below (ADR 0031).
  */
 @import 'tailwindcss';
+@import './host.css';
+
+/* The words of a test are no classes of the page. */
+@source not './**/*.test.*';
 
 @custom-variant hover (&:hover);
 
@@ -219,86 +223,5 @@
   .btn-sm {
     min-height: var(--spacing-control-sm);
     padding: 0 14px;
-  }
-
-  /* A line at each hour of a day's column. */
-  .hour-lines {
-    background-image: linear-gradient(to top, var(--color-rule) 1px, transparent 1px);
-    background-size: 100% calc(100% / 24);
-  }
-
-  /* A slot filled with its activity's colour (`--tone`, set inline): an item of a dense list, so a thin
-     edge on a 2px shadow. The tone is mixed into the card so the ink reads on it in both themes. */
-  .slot-card {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    border: 1px solid var(--color-edge);
-    background-color: color-mix(in oklab, var(--tone) 26%, var(--color-card));
-    box-shadow: 2px 2px 0 var(--color-solid-shadow);
-  }
-
-  .slot-card:hover {
-    translate: 1px 1px;
-    box-shadow: 1px 1px 0 var(--color-solid-shadow);
-  }
-
-  /* Focused, or open in the form. */
-  .slot-card:has(> button:focus-visible),
-  .slot-card:has(> button[aria-expanded='true']) {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-  }
-
-  .slot-card[data-lifted] {
-    box-shadow: 6px 6px 0 var(--color-solid-shadow);
-  }
-
-  /* It may cover the hatched place it cannot take, so it says so itself. */
-  .slot-card[data-lifted='refused'] {
-    outline: 2px dashed var(--color-alarm);
-    outline-offset: -2px;
-    background: repeating-linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--color-alarm) 22%, var(--color-card)) 0 5px,
-      var(--color-card) 5px 11px
-    );
-  }
-
-  /* Where a dragged slot lands, hatched when another is in the way. */
-  .landing {
-    border: 2px dashed var(--color-accent);
-    background-color: color-mix(in oklab, var(--color-accent) 12%, var(--color-card));
-    color: var(--color-accent-text);
-  }
-
-  .landing[data-taken] {
-    border-color: var(--color-alarm);
-    background: repeating-linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--color-alarm) 22%, var(--color-card)) 0 5px,
-      var(--color-card) 5px 11px
-    );
-    color: var(--color-alarm);
-  }
-
-  /* The current time, over the slots and under what is dragged. */
-  .now-line {
-    position: absolute;
-    inset-inline: 0;
-    z-index: 3;
-    height: 2px;
-    background-color: var(--color-accent);
-    pointer-events: none;
-  }
-
-  .now-line::before {
-    content: '';
-    position: absolute;
-    top: -4px;
-    left: -5px;
-    width: 10px;
-    height: 10px;
-    background-color: var(--color-accent);
   }
 }

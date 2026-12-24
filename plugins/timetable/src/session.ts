@@ -39,6 +39,9 @@ export class TimetableSession {
   private previous: string | null = null;
   private isSaving = false;
   private holds = 0;
+  /** The folder changed since the last reading that was kept. */
+  private isStale = false;
+  private isCatchingUp = false;
   private readonly listeners = new Set<() => void>();
 
   constructor(
@@ -61,20 +64,46 @@ export class TimetableSession {
     this.holds += 1;
     let isHeld = true;
     return () => {
-      if (isHeld) this.holds -= 1;
+      if (!isHeld) return;
       isHeld = false;
+      this.holds -= 1;
+      // Not at once: a form closed or a slot dropped is saved right after, and the reading waits for that too.
+      queueMicrotask(() => void this.catchUp());
     };
   }
 
+  /** For a host that tells: read now, or as soon as the user's hand and the save under way let go of the note. */
+  readonly folderChanged = () => {
+    this.isStale = true;
+    void this.catchUp();
+  };
+
+  /** One reading at a time, again when a change comes during one: its answer may be older than the change. */
+  private async catchUp(): Promise<void> {
+    if (this.isCatchingUp) return;
+    this.isCatchingUp = true;
+    while (this.isStale && !this.isBusy()) {
+      this.isStale = false;
+      const isKept = await this.read();
+      if (!isKept) this.isStale = true;
+    }
+    this.isCatchingUp = false;
+  }
+
   async refresh(): Promise<void> {
-    if (this.isBusy()) return;
+    if (!this.isBusy()) await this.read();
+  }
+
+  /** Whether the answer was kept. */
+  private async read(): Promise<boolean> {
     const before = this.saved;
     const answer = await this.kasten.request<SavedBody>({ type: 'readNote', path: this.path });
     // A change or a save made while the answer was on its way is newer than it.
-    if (this.isBusy() || this.saved !== before) return;
+    if (this.isBusy() || this.saved !== before) return false;
     if (answer.status === HTTP_OK) this.adopt(answer.body, this.lostChange());
     else if (answer.status === HTTP_NOT_FOUND) this.forget();
     else this.show(this.saved ? { notice: 'unreachable' } : { state: 'unreachable' });
+    return true;
   }
 
   async create(text: string): Promise<void> {
@@ -120,6 +149,7 @@ export class TimetableSession {
       else this.putBack(answer);
     }
     this.isSaving = false;
+    void this.catchUp();
   }
 
   private putBack(answer: Answer<SavedBody>): void {

@@ -5,6 +5,10 @@
   "description": "Kasten plugin: one typical week as an hour grid, kept as a markdown table in a note",
   "license": "MIT",
   "type": "module",
+  "exports": {
+    ".": "./src/host.ts",
+    "./host.css": "./src/host.css"
+  },
   "scripts": {
     "build": "vite build",
     "typecheck": "tsc --noEmit"

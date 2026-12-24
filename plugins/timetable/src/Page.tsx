@@ -7,10 +7,12 @@ import { readTimetable } from './timetable-table';
 import { Week } from './Week';
 
 /**
- * As tall as the frame, which fills the window: only the grid scrolls. No top padding: the tab's
- * page in Kasten already sets it.
+ * As tall as the frame, which fills the window, or as the height a host that draws in less sets as
+ * `--view-height`: only the grid scrolls. No top padding: the tab's page in Kasten already sets it. Isolated, so
+ * that the grid's layers stay under what the host lays over the page.
  */
 export function Page({ snapshot, time, alert }: { snapshot: Snapshot; time: Date; alert: string | null }) {
+  const { page } = usePlugin();
   const timetable = snapshot.state === 'read' ? readTimetable(snapshot.body) : null;
   const notice = alert && (
     <p role="alert" className="card border-l-6 border-stamp px-4 py-2.5 text-14">
@@ -18,7 +20,7 @@ export function Page({ snapshot, time, alert }: { snapshot: Snapshot; time: Date
     </p>
   );
   return (
-    <main className="mx-auto flex h-dvh max-w-page flex-col gap-4 pr-1 pb-4">
+    <main ref={page} className="isolate mx-auto flex h-[var(--view-height,100dvh)] max-w-page flex-col gap-4 pr-1 pb-4">
       {timetable ? (
         <Week timetable={timetable} snapshot={snapshot} time={time} notice={notice} />
       ) : (

@@ -5,6 +5,9 @@
   "description": "Kasten plugin: a folder's tasks (job offers, clients, leads) by the day they arrived, their status history and the follow-ups due",
   "license": "MIT",
   "type": "module",
+  "exports": {
+    ".": "./src/host.ts"
+  },
   "scripts": {
     "build": "vite build",
     "typecheck": "tsc --noEmit"

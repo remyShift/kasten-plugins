@@ -6,6 +6,9 @@
  */
 @import 'tailwindcss';
 
+/* The words of a test are no classes of the page. */
+@source not './**/*.test.*';
+
 @custom-variant hover (&:hover);
 
 @theme static {
