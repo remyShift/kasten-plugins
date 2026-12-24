@@ -131,6 +131,14 @@ it('shows a change its host tells of, and stops listening once unmounted', async
   expect(listeners.size).toBe(0);
 });
 
+it('keeps the focus on a slot when lines are added above it, on its own day too', async () => {
+  const { slot, shadow, edit } = await mount();
+  slot('Run').focus();
+  await edit(HEAD + WORK + '| 14:00-15:00 | Read |  |  |  |  |  |  |\n' + RUN);
+  expect(slot('Read')).toBeTruthy();
+  expect(shadow.activeElement).toBe(slot('Run'));
+});
+
 it('leaves what is being typed as it is, and reads the change once the form closes', async () => {
   const { slot, field, type, inside, user, edit, reads } = await mount();
   await user.click(slot('Run'));

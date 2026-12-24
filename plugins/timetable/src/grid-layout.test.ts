@@ -21,6 +21,15 @@ const slot = (text: string, start: number, end: number): Slot => ({
 describe('layDay', () => {
   const places = (slots: Slot[]) => layDay(slots).map(({ slot: { text }, lane, lanes }) => [text, lane, lanes]);
 
+  it('names each slot by its start, whatever its line, and tells apart those that start together', () => {
+    const keys = (slots: Slot[]) => Object.fromEntries(layDay(slots).map(({ slot: { text }, key }) => [text, key]));
+    const [run, swim] = [slot('run', 600, 660), slot('swim', 600, 720)];
+    const { run: runKey, swim: swimKey } = keys([run, swim]);
+    expect(runKey).not.toBe(swimKey);
+    const pushedDown = [run, swim].map((each) => ({ ...each, line: each.line + 1 }));
+    expect(keys([slot('work', 540, 600), ...pushedDown])).toMatchObject({ run: runKey, swim: swimKey });
+  });
+
   it('gives the whole width to slots that only touch', () => {
     expect(places([slot('b', 600, 660), slot('a', 540, 600)])).toEqual([
       ['a', 0, 1],

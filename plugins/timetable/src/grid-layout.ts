@@ -6,6 +6,11 @@ import { MINUTES_PER_DAY, MINUTES_PER_HOUR, overlap, SNAP_MINUTES, snap, type Ra
 
 export interface LaidSlot {
   slot: Slot;
+  /**
+   * Its name in its day from one reading to the next: its line changes when another is added above it, and a card
+   * made again would lose the focus.
+   */
+  key: string;
   /** Its place, from 0, among the `lanes` slots drawn side by side. */
   lane: number;
   lanes: number;
@@ -16,7 +21,15 @@ export function layDay(slots: Slot[]): LaidSlot[] {
   const ordered = slots.toSorted(
     (one, other) => one.range.start - other.range.start || one.range.end - other.range.end,
   );
-  return overlappingGroups(ordered).flatMap(layGroup);
+  return overlappingGroups(ordered)
+    .flatMap(layGroup)
+    .map((laid, at) => ({ ...laid, key: keyAmong(ordered, at) }));
+}
+
+/** By its start, and its place among those a hand edit made start together. */
+function keyAmong(ordered: Slot[], at: number): string {
+  const { start } = ordered[at]!.range;
+  return `${start}-${at - ordered.findIndex(({ range }) => range.start === start)}`;
 }
 
 /** Slots linked by overlaps, even when the first and the last of them do not meet. */
@@ -32,7 +45,7 @@ function overlappingGroups(ordered: Slot[]): Slot[][] {
   return groups;
 }
 
-function layGroup(group: Slot[]): LaidSlot[] {
+function layGroup(group: Slot[]): Omit<LaidSlot, 'key'>[] {
   const lanes: Slot[][] = [];
   const laneOf = group.map((slot) => {
     const free = lanes.findIndex((lane) => !overlap(lane.at(-1)!.range, slot.range));

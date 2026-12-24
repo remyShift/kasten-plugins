@@ -31,9 +31,9 @@ export function DayColumn({ day, column, slots, tones, now, drag, opened, onOpen
   const dragged = drag?.press.slot ?? null;
   return (
     <div role="group" aria-label={messages.days[day]} className="hour-lines relative border-l border-line">
-      {layDay(slots).map(({ slot, lane, lanes }) => (
+      {layDay(slots).map(({ slot, key, lane, lanes }) => (
         <div
-          key={slotKey(slot)}
+          key={key}
           data-slot={slotKey(slot)}
           data-dragged={dragged && slotKey(dragged) === slotKey(slot) ? '' : undefined}
           className="absolute z-1 pr-1.5 pb-0.75 pl-1 data-dragged:opacity-35"
