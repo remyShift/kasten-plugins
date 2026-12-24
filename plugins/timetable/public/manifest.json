@@ -1,7 +1,7 @@
 {
   "id": "timetable",
   "name": "Timetable",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 2,
   "settings": [
     { "key": "note", "label": { "en": "Note (Timetable by default)", "fr": "Fiche (Emploi du temps par défaut)" } }
