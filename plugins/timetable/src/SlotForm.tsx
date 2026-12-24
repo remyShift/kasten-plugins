@@ -30,7 +30,10 @@ export function SlotForm({ editor, editing, slots, days }: SlotFormProps) {
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') editor.close();
-    if (event.key === 'Enter' && isInput(event.target as Element)) save();
+    if (event.key !== 'Enter' || !isInput(event.target as Element)) return;
+    // Saving gives the focus back to the slot, which the same key press would then click.
+    event.preventDefault();
+    save();
   };
   return (
     <div
