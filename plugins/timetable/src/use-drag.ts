@@ -138,6 +138,7 @@ function pressOn(target: Element, slots: Slot[], at: GridPoint): Press {
   return { kind: target.closest('[data-resize]') ? 'resize' : 'move', slot, at };
 }
 
+/** Which slot it is in one body; from one body to the next, its line may change. */
 export const slotKey = ({ line, column }: Slot) => `${line}:${column}`;
 
 const isFarFrom = (held: Pressed, { clientX, clientY }: PointerEvent) =>
