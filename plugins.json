@@ -7,10 +7,10 @@
       "author": "remyShift",
       "description": "Your typical week as an hour grid, the same every week, kept as a markdown table in one note that Obsidian edits too.",
       "repository": "https://github.com/remyShift/kasten-plugins",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "apiVersion": 2,
-      "archive": "https://github.com/remyShift/kasten-plugins/releases/download/timetable-v1.0.0/timetable.tar.gz",
-      "hash": "e2fc4dd4de5d0ac596109c7f9303b6a70418eeff7dabddc08bf96fc2fe39bafe"
+      "archive": "https://github.com/remyShift/kasten-plugins/releases/download/timetable-v1.0.1/timetable.tar.gz",
+      "hash": "fde1c360affc57b5c74ccae7261cf0e3d4e250f485fdd7e581fd0c6cd6f58b20"
     },
     {
       "id": "tracking",
