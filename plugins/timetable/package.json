@@ -1,6 +1,6 @@
 {
   "name": "@kasten-plugins/timetable",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Kasten plugin: one typical week as an hour grid, kept as a markdown table in a note",
   "license": "MIT",
