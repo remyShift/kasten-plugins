@@ -25,6 +25,11 @@ const CATCH_ALL_NAME_MESSAGE =
   'Catch-all name: name what the value is in this context (data, info, manager, utils... say nothing).';
 const MUTATING_SORT_MESSAGE = 'sort() and reverse() mutate the array in place: use toSorted() or toReversed().';
 
+const FRAME_GLOBALS = ['document', 'window', 'self', 'globalThis'].map((name) => ({
+  name,
+  message: 'Take it from an element (ownerDocument, getRootNode()): the plugin may be drawn outside its frame.',
+}));
+
 const cleanCodeRules = {
   'max-lines-per-function': ['error', { max: 40, skipBlankLines: true, skipComments: true }],
   'max-params': ['error', 3],
@@ -94,6 +99,12 @@ export default defineConfig([
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     plugins: { sonarjs },
     rules: cleanCodeRules,
+  },
+  {
+    // Not Kasten's: a host may draw a plugin in a shadow root, or in another window (each plugin's host.ts).
+    files: ['plugins/*/src/**'],
+    ignores: ['**/main.tsx', ...TEST_AND_TOOLING_FILES],
+    rules: { 'no-restricted-globals': ['error', ...FRAME_GLOBALS] },
   },
   {
     files: TEST_AND_TOOLING_FILES,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Draft } from './draft';
 import type { TimetableSession } from './session';
 import type { Range } from './time';
@@ -16,10 +16,16 @@ export interface Editing {
   draft: Draft;
 }
 
-export function useEditing(session: TimetableSession, body: string) {
+interface EditingOptions {
+  session: TimetableSession;
+  page: RefObject<HTMLElement | null>;
+  body: string;
+}
+
+export function useEditing({ session, page, body }: EditingOptions) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const release = useRef<(() => void) | null>(null);
-  const opener = useRef<Element | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
   // A form closed by the week leaving the page must not keep the note from being read again.
   useEffect(() => () => release.current?.(), []);
 
@@ -30,14 +36,14 @@ export function useEditing(session: TimetableSession, body: string) {
     if (hasTyped) return;
     release.current?.();
     release.current = session.hold();
-    opener.current = document.activeElement;
+    opener.current = focusedBeside(page.current);
     setEditing({ body, slot, anchor, first: draft, draft });
   };
   const close = () => {
     release.current?.();
     release.current = null;
     setEditing(null);
-    if (opener.current instanceof HTMLElement) opener.current.focus();
+    opener.current?.focus();
   };
   const save = (placement: Placement) => {
     if (!editing) return;
@@ -53,4 +59,10 @@ export function useEditing(session: TimetableSession, body: string) {
   };
   const type = (draft: Draft) => setEditing((shown) => shown && { ...shown, draft });
   return { editing, hasTyped, open, close, save, remove, type };
+}
+
+/** In a shadow root, the document only knows that the focus is somewhere inside it. */
+function focusedBeside(element: Element | null): HTMLElement | null {
+  const root = element?.getRootNode() as Document | ShadowRoot | undefined;
+  return (root?.activeElement ?? null) as HTMLElement | null;
 }

@@ -74,10 +74,11 @@ function useStatusChange({ path, status, rawStatus }: TaskStatus) {
   const [problem, setProblem] = useState<Problem | null>(null);
   if (!same(seen, rawStatus)) {
     // The page brought newer data (a refresh): it wins over what the select last heard, and a
-    // notice about an older status no longer applies.
+    // notice about an older status no longer applies. A host that tells of changes brings, right after
+    // a conflict, the very status its notice is about: that one stays.
     setSeen(rawStatus);
     setKnown({ raw: rawStatus, shown: status });
-    setProblem(null);
+    if (!kasten.onFolderChange || !same(known.raw, rawStatus)) setProblem(null);
   }
 
   async function change(next: string) {

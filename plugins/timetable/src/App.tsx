@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PluginProvider } from './context';
 import type { Messages } from './i18n/fr';
 import { messagesFor } from './i18n/messages';
@@ -15,7 +15,10 @@ export function App({ kasten, now = systemClock }: { kasten: Kasten; now?: () =>
   const messages = messagesFor(kasten.init.locale);
   const [session] = useState(() => new TimetableSession(kasten, noteName(kasten, messages)));
   const snapshot = useSyncExternalStore(session.subscribe, session.current);
-  const time = useClock(session, now);
+  const page = useRef<HTMLElement>(null);
+  // Before the clock's effect, which reads the note: no change falls between the two.
+  useEffect(() => kasten.onFolderChange?.(session.folderChanged), [kasten, session]);
+  const time = useClock({ session, page, now });
   const [deadLink, setDeadLink] = useState<string | null>(null);
 
   const openLink = async ({ text, target }: TextPart) => {
@@ -25,7 +28,7 @@ export function App({ kasten, now = systemClock }: { kasten: Kasten; now?: () =>
   };
   const notice = snapshot.notice && messages.notices[snapshot.notice];
   return (
-    <PluginProvider plugin={{ kasten, messages, session, openLink: (link) => void openLink(link) }}>
+    <PluginProvider plugin={{ kasten, messages, session, page, openLink: (link) => void openLink(link) }}>
       <Page snapshot={snapshot} time={time} alert={deadLink ? messages.linkMissing(deadLink) : notice} />
     </PluginProvider>
   );

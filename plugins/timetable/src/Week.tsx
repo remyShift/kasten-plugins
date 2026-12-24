@@ -24,11 +24,11 @@ const DAYS_FROM_MONDAY_TO_SUNDAY = 6;
 const HOURS = Array.from({ length: MINUTES_PER_DAY / MINUTES_PER_HOUR }, (_, hour) => hour * MINUTES_PER_HOUR);
 
 export function Week({ timetable, snapshot, time, notice }: WeekProps) {
-  const { messages, session } = usePlugin();
+  const { messages, session, page } = usePlugin();
   const slots = slotsOf(timetable);
   const today = timetable.days.findIndex((day) => day === weekdayOf(time));
   const minutes = time.getHours() * MINUTES_PER_HOUR + time.getMinutes();
-  const editor = useEditing(session, snapshot.body);
+  const editor = useEditing({ session, page, body: snapshot.body });
   const { editing } = editor;
 
   const addToday = () =>

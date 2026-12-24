@@ -11,6 +11,7 @@ const DEAD_LINK = 'Nowhere';
 /** The plugin's note on Kasten's side, answering as API v2 does. */
 class NoteOnDisk {
   isReachable = true;
+  readonly listeners = new Set<() => void>();
   private edits = 0;
 
   constructor(public body: string | null) {}
@@ -18,6 +19,7 @@ class NoteOnDisk {
   write(text: string): void {
     this.body = text;
     this.edits += 1;
+    for (const listener of this.listeners) listener();
   }
 
   answerTo(request: Request): Answer {
@@ -54,8 +56,15 @@ export function fakeKasten(first: string | null, settings: Record<string, string
     return answer;
   };
   const init = { locale: 'en', settings: { folder: FOLDER, tabLabel: 'My week', ...settings } } as unknown as Init;
+  const onFolderChange = (listener: () => void) => {
+    note.listeners.add(listener);
+    return () => void note.listeners.delete(listener);
+  };
   return {
     kasten: { init, request } as Kasten,
+    /** The same, from a host that tells of every change of the note, the plugin's own included. */
+    telling: { init, request, onFolderChange } as Kasten,
+    listeners: note.listeners,
     sent,
     disk: () => note.body,
     edit: (text: string) => note.write(text),

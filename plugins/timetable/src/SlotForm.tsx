@@ -30,7 +30,7 @@ export function SlotForm({ editor, editing, slots, days }: SlotFormProps) {
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') editor.close();
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) save();
+    if (event.key === 'Enter' && isInput(event.target as Element)) save();
   };
   return (
     <div
@@ -49,6 +49,9 @@ export function SlotForm({ editor, editing, slots, days }: SlotFormProps) {
     </div>
   );
 }
+
+/** By its name: an element of another window is no instance of this one's classes. */
+const isInput = (element: Element) => element.localName === 'input';
 
 /** From the slot's top, or up from its bottom in the second half of the day, so it stays in the grid. */
 function besideSlot({ start, end }: Range) {

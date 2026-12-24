@@ -48,7 +48,7 @@ export function useDrag({ days, columns, slots, onStart, onDrop, onClickEmpty }:
     pressed.current = null;
     setDrag(null);
   };
-  useEscape(drag, end);
+  useEscape({ days, drag, cancel: end });
   // A drag cut short by the week leaving the page must not keep the note from being read again.
   useEffect(() => () => pressed.current?.release?.(), []);
 
@@ -106,20 +106,26 @@ function dragTo({ press, across }: Pressed, spot: PointerSpot, slots: Slot[]): D
   };
 }
 
-function useEscape(drag: Drag | null, cancel: () => void) {
+interface EscapeOptions extends Pick<DragOptions, 'days'> {
+  drag: Drag | null;
+  cancel: () => void;
+}
+
+function useEscape({ days, drag, cancel }: EscapeOptions) {
   const isDragging = drag !== null;
   const latest = useRef(cancel);
   useEffect(() => {
     latest.current = cancel;
   });
   useEffect(() => {
-    if (!isDragging) return;
+    const dragWindow = days.current?.ownerDocument.defaultView;
+    if (!isDragging || !dragWindow) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') latest.current();
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDragging]);
+    dragWindow.addEventListener('keydown', onKeyDown);
+    return () => dragWindow.removeEventListener('keydown', onKeyDown);
+  }, [days, isDragging]);
 }
 
 /** The form and a slot's links stand on the grid without being part of it. */

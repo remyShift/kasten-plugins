@@ -185,3 +185,44 @@ describe('reading it again', () => {
     expect(calls).toBe(1);
   });
 });
+
+describe('a host that tells the folder changed', () => {
+  const answered = () => new Promise((resolve) => setTimeout(resolve));
+
+  it('reads again when a change comes during a reading, whose answer is older', async () => {
+    const { session, edit, pause } = await opened('one');
+    const open = pause();
+    edit('two');
+    session.folderChanged();
+    edit('three');
+    session.folderChanged();
+    open();
+    await answered();
+    expect(session.current().body).toBe('three');
+  });
+
+  it('reads again once a form closes, when its opening made the last answer unusable', async () => {
+    const { session, edit, pause } = await opened('one');
+    const open = pause();
+    edit('two');
+    session.folderChanged();
+    const release = session.hold();
+    open();
+    await answered();
+    expect(session.current().body).toBe('one');
+    release();
+    await answered();
+    expect(session.current().body).toBe('two');
+  });
+
+  it('saves what the form held before it reads', async () => {
+    const { session, sent } = await opened('one');
+    const release = session.hold();
+    session.folderChanged();
+    release();
+    await session.change('one', 'two');
+    await answered();
+    expect(sent.slice(1).map(({ type }) => type)).toEqual(['setBody', 'readNote']);
+    expect(session.current()).toEqual({ state: 'read', body: 'two', notice: null, canUndo: true });
+  });
+});

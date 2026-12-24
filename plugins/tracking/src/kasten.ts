@@ -35,6 +35,11 @@ export type Request = { type: string } & Record<string, unknown>;
 export interface Kasten {
   init: Init;
   request: <T = unknown>(request: Request) => Promise<Answer<T>>;
+  /**
+   * Given by a host that knows when the folder's notes change, the plugin's own writes included; Kasten's port
+   * has none. The listener is called after each change, until the function this returns is called.
+   */
+  onFolderChange?: (listener: () => void) => () => void;
 }
 
 export function connect(frame: Window): Promise<Kasten> {
