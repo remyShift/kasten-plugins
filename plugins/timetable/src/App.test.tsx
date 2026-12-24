@@ -114,6 +114,15 @@ describe('the form', () => {
     );
   });
 
+  it('stays closed once Enter has saved a slot that keeps its place, the focus back on it', async () => {
+    const { user, slot, disk } = await open(WEEK);
+    await user.click(slot('Run', 'Monday'));
+    await user.keyboard('Swim{Enter}');
+    expect(disk()).toBe(WEEK.replace('[[Plan\\|Run]]', 'Swim'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(slot('Swim', 'Monday'));
+  });
+
   it('adds a slot from the button, today', async () => {
     const { user, form, disk } = await open(WEEK);
     await user.click(screen.getByRole('button', { name: en.add }));

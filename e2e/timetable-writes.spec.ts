@@ -27,6 +27,18 @@ test('creates its note, then adds a slot typed in the form', async ({ page }) =>
   await expect.poll(onDisk).toBe(`${HEAD}| 10:00-11:30 | [[Job search]] |  |  |  |  |  |  |\n`);
 });
 
+test('closes the form once Enter has saved it, the focus back on its slot', async ({ page }) => {
+  await page.goto('/plugins/timetable');
+  const before = onDisk();
+  await slot(page).click();
+  await plugin(page).getByLabel('Quoi').fill('Lecture');
+  await plugin(page).getByLabel('Quoi').press('Enter');
+  await expect.poll(onDisk).toContain('| Lecture |');
+  await expect(plugin(page).getByRole('button', { name: /^Lecture, / })).toBeFocused();
+  await expect(plugin(page).getByRole('dialog')).toHaveCount(0);
+  writeFileSync(FILE, before);
+});
+
 test('moves a slot dragged to another day and time, and takes it back', async ({ page }) => {
   await page.goto('/plugins/timetable');
   await slot(page).scrollIntoViewIfNeeded();
