@@ -6,11 +6,7 @@ import { emptyTimetable } from './timetable-edit';
 import { readTimetable } from './timetable-table';
 import { Week } from './Week';
 
-/**
- * As tall as the frame, which fills the window, or as the height a host that draws in less sets as
- * `--view-height`: only the grid scrolls. No top padding: the tab's page in Kasten already sets it. Isolated, so
- * that the grid's layers stay under what the host lays over the page.
- */
+/** Isolated, so that the grid's layers stay under what the host lays over the page. */
 export function Page({ snapshot, time, alert }: { snapshot: Snapshot; time: Date; alert: string | null }) {
   const { page } = usePlugin();
   const timetable = snapshot.state === 'read' ? readTimetable(snapshot.body) : null;

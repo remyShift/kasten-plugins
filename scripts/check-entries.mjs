@@ -1,14 +1,6 @@
 #!/usr/bin/env node
-// Checks the registry's index for a pull request, as Kasten will read it (Kasten's ADR 0033): every
-// field of every entry, then for each entry added or changed, its archive downloaded, read, hashed as
-// Kasten's `bundleHash` hashes a plugin folder, and its manifest read against the entry.
-//
-//   node scripts/check-entries.mjs plugins.json [base-plugins.json]
-//   node scripts/check-entries.mjs --hash plugin.tar.gz   (prints the hash to put in an entry)
-//   node scripts/check-entries.mjs --entry entry.json plugin.tar.gz   (checks an entry against its archive, offline)
-//
-// No dependency: it runs on any Node with `fetch`. Kasten's own tests run it against Kasten's reader,
-// so the two hash the same files the same way.
+// No dependency: it runs on any Node with `fetch`. Kasten's own tests run it against Kasten's reader (Kasten's ADR
+// 0033), so the two hash the same files the same way.
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -62,7 +54,6 @@ function report(problems) {
   console.log('✓ Nothing here that Kasten would refuse.');
 }
 
-/** Every problem found, each naming its entry; none means the index is ready to merge. */
 export async function checkIndex(index, base) {
   if (!index || !Array.isArray(index.plugins)) return ['The index has no "plugins" list.'];
   const problems = index.plugins.flatMap((entry, at) => fieldProblems(entry, at));
@@ -75,7 +66,6 @@ export async function checkIndex(index, base) {
   return problems;
 }
 
-/** An entry whose archive, version or hash moved is checked again, whichever of them moved. */
 function samePin(entry, previous) {
   return PINNED_FIELDS.every((field) => previous?.[field] === entry[field]);
 }
@@ -115,7 +105,6 @@ function bundleProblems(entry, files) {
   return [...problems, ...manifestProblems(manifest, entry), ...tabProblems(manifest, files)];
 }
 
-/** As Kasten's `readManifest`, which refuses a manifest as a whole: what it refuses, this names. */
 function manifestProblems(manifest, entry) {
   const problems = [];
   if (manifest.id !== entry.id) problems.push(`its manifest's id is "${manifest.id}".`);
@@ -198,7 +187,6 @@ function readEntries(tar) {
   return null;
 }
 
-/** The name the next entry takes ('' for its own), or null to refuse the archive. */
 function readEntry(header, content, { pendingName, files, folders, places }) {
   if (header.type === 'L') return cString(content);
   if (header.type === 'x') return paxPath(content) ?? pendingName ?? '';

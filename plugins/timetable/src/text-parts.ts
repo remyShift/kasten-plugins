@@ -1,4 +1,3 @@
-/** A piece of a slot's text; `target` when it is a wikilink, as `openWikilink` takes it. */
 export interface TextPart {
   text: string;
   target?: string;

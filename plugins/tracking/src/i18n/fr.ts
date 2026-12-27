@@ -1,4 +1,3 @@
-/** The plugin's own strings (ADR 0031): a plugin does not share Kasten's dictionaries. */
 export const fr = {
   locale: 'fr',
   dates: {

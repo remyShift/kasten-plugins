@@ -2,13 +2,6 @@ import { formatDate } from './dates';
 import type { PropertyValue, Task } from './vault-types';
 import { compareText } from './text-order';
 
-/**
- * A pinned project's tasks seen day by day, from their `history` (ADR 0010, 0012). A status
- * changed outside the app has no entry: it is dated by the day its note was last modified, and
- * marked as not dated (`dated: false`). Days are local `YYYY-MM-DD` strings, newest first.
- * No server import here: the list view groups the tasks it filters in the browser.
- */
-
 export type DatedTask = Pick<Task, 'path' | 'title' | 'status' | 'properties'> & {
   modified: string;
 };
@@ -91,7 +84,6 @@ function statusChanges(task: DatedTask) {
   return [...changes, { day: task.modified, order: entries.length, path, title, status: task.status, dated: false }];
 }
 
-/** Entries as the app writes them, `2026-12-12 Applied`; anything else is skipped. */
 export function historyEntries(task: Pick<Task, 'properties'>): HistoryEntry[] {
   return asList(task.properties.history).flatMap((item) => {
     const entry = typeof item === 'string' ? parseEntry(item.trim()) : null;
@@ -99,7 +91,6 @@ export function historyEntries(task: Pick<Task, 'properties'>): HistoryEntry[] {
   });
 }
 
-/** Calendar days, so a change of hour does not count. */
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY);
 }

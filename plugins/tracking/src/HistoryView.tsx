@@ -5,10 +5,6 @@ import type { TrackedTask } from './model';
 import { historyByDay } from './task-days';
 import { Undated } from './TaskLine';
 
-/**
- * Never empty: the page shows no view without tasks, and a task without history still has a day,
- * its note's last change.
- */
 export function HistoryView({ tasks, today, messages }: { tasks: TrackedTask[]; today: string; messages: Messages }) {
   const days = historyByDay(tasks);
   return (

@@ -8,7 +8,6 @@ const onDisk = () => readFileSync(FILE, 'utf8');
 const plugin = (page: Page) => page.frameLocator('iframe[title="Plugin Timetable"]');
 const slot = (page: Page) => plugin(page).getByRole('button', { name: /^Job search, / });
 
-// One story over one note, each test from where the one before left it.
 test.describe.configure({ mode: 'serial' });
 
 test('creates its note, then adds a slot typed in the form', async ({ page }) => {

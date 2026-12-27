@@ -1,7 +1,6 @@
 import type { Messages } from './fr';
 
 const number = (count: number, options?: Intl.NumberFormatOptions) => count.toLocaleString('en-US', options);
-/** English counts zero as plural ("0 cards"), where French keeps it singular. */
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
 
 export const en: Messages = {

@@ -2,7 +2,6 @@ import { slotInTheWay, type Placement } from './timetable-edit';
 import type { Slot } from './timetable-table';
 import { parseTime, sameRange } from './time';
 
-/** The form's fields as typed. */
 export interface Draft {
   text: string;
   column: number;
@@ -15,8 +14,8 @@ export type DraftProblem = { kind: 'noText' } | { kind: 'badTimes' } | { kind: '
 export type CheckedDraft = { placement: Placement } | { problem: DraftProblem };
 
 /**
- * `edited` is the slot the form changes, null for a new one. Left where it is, it may overlap another:
- * the note was edited by hand that way, and renaming it makes nothing worse.
+ * Left where it is, the slot may overlap another: the note was edited by hand that way, and renaming it makes nothing
+ * worse.
  */
 export function checkDraft(draft: Draft, slots: Slot[], edited: Slot | null): CheckedDraft {
   const text = draft.text.trim();

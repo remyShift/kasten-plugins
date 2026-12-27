@@ -15,7 +15,6 @@ const INIT = {
   },
 };
 
-/** Kasten's side of the channel: answers each request with what `answer` gives for it. */
 function kastenSide(answer: (request: { id: number; type: string }) => { status: number; body: unknown }) {
   const channel = new MessageChannel();
   const seen: unknown[] = [];

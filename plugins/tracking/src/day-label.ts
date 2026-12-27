@@ -1,13 +1,11 @@
 import { formatDate } from './dates';
 import type { Messages } from './i18n/fr';
 
-/** Without its weekday; the year only when it is not the current one. */
 export function historyDayLabel(day: string, today: string, messages: Messages): string {
   const format = sameYear(day, today) ? messages.dates.day : messages.dates.fullDay;
   return formatDate(localDate(day), format, messages.locale);
 }
 
-/** With its weekday; the year only when it is not the current one. */
 export function dayLabel(day: string, today: string, messages: Messages): string {
   const format = sameYear(day, today) ? messages.dates.weekday : messages.dates.fullWeekday;
   return formatDate(localDate(day), format, messages.locale);

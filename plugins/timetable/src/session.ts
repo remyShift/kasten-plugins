@@ -1,27 +1,15 @@
 import type { Answer, Kasten } from './kasten';
 
-/**
- * The note as the tab holds it: what is shown, what Kasten last saved, and the one save under way.
- * A change shows at once and is saved against the body's version; nothing is ever merged (ADR 0007).
- */
-
 const HTTP_OK = 200;
 const HTTP_NOT_FOUND = 404;
 const HTTP_CONFLICT = 409;
 
-/** `loading` until the first answer; `unreachable` when there was none to show. */
 export type NoteState = 'loading' | 'missing' | 'unreachable' | 'read';
 
-/**
- * `changed-elsewhere`: the note changed on disk, so a change was not kept. `not-saved`: Kasten refused
- * or did not answer, so it was put back. `unreachable`: the last reading failed, an older one shows.
- * `name-taken`: a note by that name exists and Kasten does not list it.
- */
 export type Notice = 'changed-elsewhere' | 'not-saved' | 'unreachable' | 'name-taken';
 
 export interface Snapshot {
   state: NoteState;
-  /** The body shown, changes still being saved included; empty unless `read`. */
   body: string;
   notice: Notice | null;
   canUndo: boolean;
@@ -39,7 +27,6 @@ export class TimetableSession {
   private previous: string | null = null;
   private isSaving = false;
   private holds = 0;
-  /** The folder changed since the last reading that was kept. */
   private isStale = false;
   private isCatchingUp = false;
   private readonly listeners = new Set<() => void>();
@@ -51,7 +38,6 @@ export class TimetableSession {
     this.path = `${kasten.init.settings.folder ?? ''}/${noteName}.md`;
   }
 
-  /** Arrow functions, as React's `useSyncExternalStore` calls them on their own. */
   readonly current = () => this.snapshot;
 
   readonly subscribe = (listener: () => void) => {
@@ -59,7 +45,6 @@ export class TimetableSession {
     return () => void this.listeners.delete(listener);
   };
 
-  /** While a form is open or a drag under way, no reading moves the slots under the user's hand. */
   hold(): () => void {
     this.holds += 1;
     let isHeld = true;
@@ -72,7 +57,6 @@ export class TimetableSession {
     };
   }
 
-  /** For a host that tells: read now, or as soon as the user's hand and the save under way let go of the note. */
   readonly folderChanged = () => {
     this.isStale = true;
     void this.catchUp();
@@ -94,7 +78,6 @@ export class TimetableSession {
     if (!this.isBusy()) await this.read();
   }
 
-  /** Whether the answer was kept. */
   private async read(): Promise<boolean> {
     const before = this.saved;
     const answer = await this.kasten.request<SavedBody>({ type: 'readNote', path: this.path });
@@ -112,10 +95,7 @@ export class TimetableSession {
     this.show({ notice: answer.status === HTTP_CONFLICT ? 'name-taken' : 'not-saved' });
   }
 
-  /**
-   * Shows `next`, computed from the body `from`, then saves it. A body that is no longer the one
-   * shown refuses the change: its slots may stand on other lines now.
-   */
+  /** A body that is no longer the one shown refuses the change: its slots may stand on other lines now. */
   async change(from: string, next: string): Promise<void> {
     if (this.snapshot.state !== 'read') return;
     if (from !== this.snapshot.body) return this.show({ notice: 'changed-elsewhere' });
@@ -133,7 +113,6 @@ export class TimetableSession {
     await this.save();
   }
 
-  /** One save at a time, each against the version the one before returned, until what shows is saved. */
   private async save(): Promise<void> {
     if (this.isSaving) return;
     this.isSaving = true;
@@ -166,7 +145,6 @@ export class TimetableSession {
     this.show({ state: 'read', body, notice, canUndo: this.previous !== null });
   }
 
-  /** The reader must see that a change was not kept: it stays until the next change, not until the next reading. */
   private lostChange(): Notice | null {
     const { notice } = this.snapshot;
     return notice === 'unreachable' || notice === 'name-taken' ? null : notice;

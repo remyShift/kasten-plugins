@@ -1,14 +1,10 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// Tracking on the test vault's job search folder. Day labels carry a year only outside the current one,
-// and a follow-up's days depend on today: they are matched, not spelled out.
 const plugin = (page: Page) => page.frameLocator('iframe[title="Plugin Tracking"]');
 
-/** The plugin has its port and has read its folder. */
 const shown = (page: Page) =>
   expect(plugin(page).locator('main').getByRole('heading', { name: 'Tracking' })).toBeVisible();
 
-/** Each day of a view: its heading and, in order, the title of each task or entry under it. */
 function days(main: Locator) {
   return main.locator('section').evaluateAll((sections) =>
     sections.map((section) => ({
@@ -18,7 +14,6 @@ function days(main: Locator) {
   );
 }
 
-/** The view under the view links, its whitespace folded. */
 const viewText = async (main: Locator) => (await main.locator('nav + div').innerText()).replace(/\s+/g, ' ').trim();
 
 const counts = (main: Locator) =>
@@ -97,7 +92,6 @@ test('the plugin fills the screen under the header, with one scroll of its own, 
   expect(await page.evaluate(() => document.documentElement.scrollHeight), 'the page itself does not scroll').toBe(
     viewport.height,
   );
-  // Already in the page's coordinates: Playwright places an element of a frame in its page.
   const pluginTitle = await plugin(page).locator('main h1').boundingBox();
   expect(pluginTitle!.y, 'no padding added to the page’s own').toBeCloseTo(pinnedTitle!.y, 0);
 });

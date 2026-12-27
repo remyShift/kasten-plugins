@@ -12,11 +12,9 @@ const HEAD = `| Time | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
 const WORK = '| 09:00-12:00 | Work | Work |  |  |  |  |  |\n';
 const RUN = '| 18:30-19:30 | [[Plan\\|Run]] |  |  |  |  |  |  |\n';
 const WEEK = `My week.\n\n${HEAD}${WORK}${RUN}`;
-/** A Tuesday. */
 const NOW = new Date(2026, 11, 15, 14, 40);
 
 beforeEach(() => {
-  // jsdom lays nothing out and scrolls nothing.
   Element.prototype.scrollIntoView = vi.fn();
   Element.prototype.scrollTo = vi.fn();
   Element.prototype.setPointerCapture = vi.fn();
@@ -203,7 +201,6 @@ describe('undo', () => {
 describe('the pointer', () => {
   const HOUR = 60;
   const COLUMN = 100;
-  /** The grid as 7 columns of 100px, one pixel a minute: where a day and a time stand on it. */
   const at = (column: number, hours: number) => ({
     clientX: column * COLUMN + COLUMN / 2,
     clientY: hours * HOUR,

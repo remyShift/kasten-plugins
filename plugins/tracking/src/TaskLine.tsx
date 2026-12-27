@@ -13,9 +13,7 @@ const WEB_ADDRESS = /^https?:\/\/\S+$/;
 interface TaskLineProps {
   task: TrackedTask;
   columns: string[];
-  /** ADR 0016; a status outside them takes the line colour. */
   colors: Record<string, string>;
-  /** For the year of the history's dates. */
   today: string;
   children?: ReactNode;
 }
@@ -53,7 +51,6 @@ export function TaskLine({ task, columns, colors, today, children }: TaskLinePro
   );
 }
 
-/** A day read from the note's last change: an arrival without any history, or a status moved outside the app. */
 export function Undated({ label }: { label: string }) {
   return (
     <span title={label} className="ml-1.5 text-13 text-muted">
@@ -69,7 +66,6 @@ interface Fold {
   toggle: () => void;
 }
 
-/** The fold button is stretched under the row so a click anywhere unfolds; what keeps its own click sits above it. */
 function TaskHeader(props: {
   task: TrackedTask;
   columns: string[];
@@ -120,7 +116,6 @@ function FoldToggle({ title, fold }: { title: string; fold: Fold }) {
   );
 }
 
-/** Clicks go through to the fold button. */
 function Chevron() {
   return (
     <span
@@ -146,10 +141,6 @@ function WebLinks({ task, properties }: { task: TrackedTask; properties: string[
   ));
 }
 
-/**
- * The status stays in the row, where it can be changed, and is not repeated here. Always rendered
- * so it can slide open; out of reach (`inert`) while folded.
- */
 function TaskCard(props: {
   id: string;
   open: boolean;

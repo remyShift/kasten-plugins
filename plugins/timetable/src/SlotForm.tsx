@@ -14,7 +14,6 @@ interface SlotFormProps {
   days: Weekday[];
 }
 
-/** The first days' form opens to their right, the last ones' to their left. */
 const LAST_COLUMN_OPENING_RIGHT = 3;
 const NOON_MINUTES = 720;
 
@@ -56,7 +55,6 @@ export function SlotForm({ editor, editing, slots, days }: SlotFormProps) {
 /** By its name: an element of another window is no instance of this one's classes. */
 const isInput = (element: Element) => element.localName === 'input';
 
-/** From the slot's top, or up from its bottom in the second half of the day, so it stays in the grid. */
 function besideSlot({ start, end }: Range) {
   return start < NOON_MINUTES
     ? { top: `${(start / MINUTES_PER_DAY) * 100}%` }

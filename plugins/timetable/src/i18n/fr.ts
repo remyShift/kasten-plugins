@@ -2,12 +2,9 @@ import type { Notice } from '../session';
 
 const several = (count: number) => count > 1;
 
-/** The plugin's own strings (ADR 0031): a plugin does not share Kasten's dictionaries. */
 export const fr = {
-  /** The note's name when the settings give none, and its table's header when the plugin creates it. */
   noteName: 'Emploi du temps',
   timeColumn: 'Horaire',
-  /** From Monday. */
   dayColumns: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
   days: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
   week: 'Ta semaine type',

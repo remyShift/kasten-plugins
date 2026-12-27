@@ -1,8 +1,6 @@
 name: Check the plugins
 
-# The official plugins, in plugins/: built, checked, then run in the Kasten published on npm, at the
-# version package.json pins. A pull request may bring a stranger's code: it runs with a read-only
-# token and no secret.
+# A pull request may bring a stranger's code: it runs with a read-only token and no secret.
 on:
   pull_request:
   push:

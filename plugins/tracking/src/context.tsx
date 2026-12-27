@@ -2,7 +2,6 @@ import { createContext, useContext, type ReactNode } from 'react';
 import type { Messages } from './i18n/fr';
 import type { Kasten } from './kasten';
 
-/** What every part of the view reaches: Kasten's port, the plugin's strings, and a fresh read of the folder. */
 export interface Plugin {
   kasten: Kasten;
   messages: Messages;

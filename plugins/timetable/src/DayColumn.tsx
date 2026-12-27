@@ -11,10 +11,8 @@ interface DayColumnProps {
   column: number;
   slots: Slot[];
   tones: Map<string, number>;
-  /** The current time, on today's column only. */
   now: number | null;
   drag: Drag | null;
-  /** The slot its form is open on. */
   opened: Slot | null;
   onOpen: (slot: Slot) => void;
   children: ReactNode;
@@ -58,7 +56,6 @@ export function DayColumn({ day, column, slots, tones, now, drag, opened, onOpen
   );
 }
 
-/** Where the slot goes once dropped, hatched when another is in the way. */
 function LandingPlace({ drag }: { drag: Drag }) {
   return (
     <div
@@ -71,7 +68,6 @@ function LandingPlace({ drag }: { drag: Drag }) {
   );
 }
 
-/** The slot under the pointer, not yet snapped to a quarter of an hour. */
 function LiftedSlot({ drag, slot, tone }: { drag: Drag; slot: Slot; tone: number | undefined }) {
   const { start, end } = slot.range;
   const { minutes, columns } = drag.shift;
