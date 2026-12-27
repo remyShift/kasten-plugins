@@ -34,7 +34,6 @@ export function App({ kasten, now = systemClock }: { kasten: Kasten; now?: () =>
   );
 }
 
-/** As the user would write it in the settings, with or without its extension. */
 function noteName(kasten: Kasten, messages: Messages): string {
   return kasten.init.settings.note?.trim().replace(/\.md$/i, '') || messages.noteName;
 }

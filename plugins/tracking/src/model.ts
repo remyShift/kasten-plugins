@@ -3,33 +3,24 @@ import { followUpsDue, localDay, type DatedTask, type FollowUp } from './task-da
 import { pinnedViewSettings, type PinnedView, type PinnedViewSettings } from './view-settings';
 import type { Properties, PropertyValue, Task } from './vault-types';
 
-/** What `listNotes` answers (ADR 0031). */
 export interface Listing {
   notes: { path: string; title: string; properties: Properties; modified: number }[];
-  /** The folder's statuses as its board reads them. */
   statuses: string[];
 }
 
 export type TrackedTask = Task & DatedTask;
 
 export interface Tracking {
-  /** Null when the folder holds no note yet. */
   project: { name: string; folder: string; note: string | null } | null;
   expectedNote: string;
   columns: string[];
   tasks: TrackedTask[];
-  /** The notes of the folder left out: no `status`, or one that is neither a text nor a number. */
   withoutStatus: { path: string; title: string }[];
-  /** CSS values. */
   colors: Record<string, string>;
-  /** Every column the user named, else the statuses in use: Kasten's default columns may not be this folder's. */
   counts: { status: string; count: number }[];
   followUps: FollowUp<TrackedTask>[];
-  /** Days a task may stay in a status before a follow-up is due (ADR 0021). */
   followUp: Record<string, number>;
-  /** The follow-ups only once the project note sets days for a status. */
   views: PinnedView[];
-  /** The project note's, when the tab offers it. */
   view: PinnedView;
 }
 
@@ -49,7 +40,6 @@ export function trackingOf(listing: Listing, folder: string, today: Date): Track
   const offered = offeredViews(viewSettings);
   const columns = listing.statuses;
   const tasks = tasksOf(listing, expectedNote);
-  // A folder with no note yet shows no count, as the pinned tab does.
   const counts = listing.notes.length > 0 ? countsByStatus(columns, tasks) : [];
   return {
     project: listing.notes.length > 0 ? { name, folder, note: projectNote?.path ?? null } : null,
@@ -81,7 +71,6 @@ function withoutUnusedDefaults(counts: Tracking['counts']): Tracking['counts'] {
   return onDefaults ? counts.filter(({ count }) => count > 0) : counts;
 }
 
-/** As Kasten reads `columns`: a list of blanks names none. */
 function namesColumns(properties: Properties | undefined): boolean {
   const columns = properties?.columns;
   return Array.isArray(columns) && columns.some((column) => statusOf(column) !== null);
@@ -96,7 +85,6 @@ function offeredViews({ view, followUp }: Omit<PinnedViewSettings, 'colors'>) {
   return { followUp, views, view: views.includes(view) ? view : ALWAYS_OFFERED[0] };
 }
 
-/** As Kasten's index reads them: a status that is a number counts, an empty one does not. */
 function tasksOf(listing: Listing, projectNote: string): TrackedTask[] {
   return listing.notes
     .flatMap((note): TrackedTask[] => {

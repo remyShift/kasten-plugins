@@ -9,7 +9,6 @@ export interface TaskFilter {
   value?: string | null;
 }
 
-/** Properties the app reads itself; the others are the user's own, to filter on (GLOSSARY: Task). */
 const APP_PROPERTIES = new Set(['status', 'history', 'parent']);
 
 export function propertyText(value: PropertyValue): string {

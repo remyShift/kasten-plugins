@@ -59,7 +59,6 @@ export function Week({ timetable, snapshot, time, notice }: WeekProps) {
   );
 }
 
-/** Monday is 0, as in the timetable; `getDay` starts on Sunday. */
 const weekdayOf = (time: Date) => (time.getDay() + DAYS_FROM_MONDAY_TO_SUNDAY) % DAYS_PER_WEEK;
 
 function Unread({ rows }: { rows: string[] }) {
@@ -211,7 +210,6 @@ interface GridElements {
   days: RefObject<HTMLDivElement | null>;
 }
 
-/** Opens an hour above the first slot, or above now when it is earlier, and on today when the week is cut. */
 function useOpeningScroll({ scroller, days }: GridElements, { today, minutes }: { today: number; minutes: number }) {
   const opening = useRef({ today, minutes });
   useLayoutEffect(() => {

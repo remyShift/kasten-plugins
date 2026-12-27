@@ -1,9 +1,5 @@
-/*
- * The plugin's copy of Kasten's design system "Le Fichier" (docs/design-system.md): the tokens with their
- * light values and the primitives this view uses. Kasten's CSS does not reach the frame; `init` gives the
- * tokens' values for the reader's lamp, set on :root under these same names, so they win over the values
- * below (ADR 0031).
- */
+/* The plugin's copy of Kasten's tokens and primitives: Kasten's CSS does not reach the frame. `init`
+   sets the tokens on :root under these same names, so they win over the values below (ADR 0031). */
 @import 'tailwindcss';
 @import './host.css';
 
@@ -13,7 +9,6 @@
 @custom-variant hover (&:hover);
 
 @theme static {
-  /* Colours */
   --color-*: initial;
   --color-desk: #e6dfd1;
   --color-card: #fbf8f1;
@@ -24,16 +19,13 @@
   --color-accent: #ff5a1f;
   --color-on-accent: #1a0a02;
   --color-accent-text: #b03a08;
-  /* The 2px border of what stands on a solid shadow. */
   --color-edge: var(--color-ink);
   --color-stamp: #a8340a;
   --color-kraft: #f3e3c3;
   --color-kraft-ink: #2a2116;
   --color-kraft-line: #cdb88e;
   --color-placeholder: #757575;
-  /* The solid black block under raised surfaces and buttons (the shadow-* tokens): the same in both themes. */
   --color-solid-shadow: #000000;
-  /* Drawer colours, by the drawers' position (src/shared/ui/drawer-colors.ts), never by name. */
   --color-drawer-1: var(--color-accent);
   --color-drawer-2: #2f5fa8;
   --color-drawer-3: #3c8c5a;
@@ -41,19 +33,15 @@
   --color-drawer-5: #8a8378;
   --color-drawer-6: #b5832a;
   --color-drawer-7: #2a8a8a;
-  /* The red of a refusal or an alarm. */
   --color-alarm: #b3261e;
 
-  /* Typefaces: the next/font variables set in src/app/layout.tsx. */
   --font-*: initial;
   --font-typewriter: var(--font-courier-prime), ui-monospace, monospace;
   --font-grotesk: var(--font-space-grotesk), sans-serif;
-  /* A system monospace with box-drawing glyphs, so ASCII diagrams in notes stay aligned. */
   --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --default-font-family: var(--font-typewriter);
   --default-mono-font-family: var(--font-code);
 
-  /* Type scale, in px: `text-13`. Sizes only, the line height is set apart (`leading-*`). */
   --text-*: initial;
   --text-11: 11px;
   --text-12: 12px;
@@ -81,7 +69,6 @@
   --leading-cozy: 1.35;
   --leading-normal: 1.5;
   --leading-code: 1.6;
-  /* One line of ruled paper. */
   --leading-rule: 32px;
 
   --tracking-*: initial;
@@ -92,7 +79,6 @@
   --tracking-widest: 0.08em;
   --tracking-plate: 0.12em;
 
-  /* Spacing stays on Tailwind's 4px scale (`p-4.5` is 18px); these are the named sizes. */
   --spacing-gutter: 32px;
   --spacing-rule: 32px;
   --spacing-control-sm: 36px;
@@ -103,12 +89,8 @@
   --container-*: initial;
   --container-page: 1376px;
 
-  /* Neo-brutalist: no radius at all. Tailwind's radii are removed and none is added back. */
   --radius-*: initial;
 
-  /* Shadows are solid and offset, never blurred: a block of --color-solid-shadow (black, in both themes) under the
-     element; orange is the accent, never a shadow. Surfaces sit 4px off the desk, buttons 3px so a press can sink
-     them, the items of a dense list 2px so a long one stays quiet; the names say what each is for. */
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --text-shadow-*: initial;
@@ -116,7 +98,6 @@
   --shadow-button: 3px 3px 0 var(--color-solid-shadow);
   --shadow-button-hover: 2px 2px 0 var(--color-solid-shadow);
 
-  /* Breakpoints are max-width cut-offs: `max-md:` is "760px and narrower". */
   --breakpoint-*: initial;
   --breakpoint-sm: 641px;
   --breakpoint-md: 761px;
@@ -126,8 +107,8 @@
 }
 
 @layer base {
-  /* The frame's own scrollbar (ADR 0031), thin and in the page's colours: the system's draws a white
-     track down the desk. Kasten cannot style it from outside the frame. */
+  /* The frame's own scrollbar: the system's draws a white track down the desk, and Kasten cannot style
+     it from outside the frame. */
   html {
     line-height: normal;
     scrollbar-width: thin;
@@ -147,18 +128,15 @@
 }
 
 @layer components {
-  /* Index card: the plain card surface, flat on the desk. Padding and accent edges are the caller's. */
   .card {
     background-color: var(--color-card);
   }
 
-  /* Kraft: the brown folder paper, flat like a card. */
   .kraft {
     background-color: var(--color-kraft);
     color: var(--color-kraft-ink);
   }
 
-  /* A boxed form field. */
   .field {
     width: 100%;
     padding: 8px 10px;
@@ -171,7 +149,6 @@
     color: var(--color-placeholder);
   }
 
-  /* Card button: it stands on its shadow, slides into it hovered and sinks flat pressed. */
   .btn {
     position: relative;
     display: inline-flex;
@@ -199,7 +176,8 @@
     box-shadow: none;
   }
 
-  /* The box moves but its hit area must not, or a press on its top or left edge would lose its click. */
+  /* The box moves but its hit area must not: a press started on the top or left edge would end off the
+     button and its click would be lost. This strip covers where the box stood. */
   .btn:hover:not(:disabled)::before {
     content: '';
     position: absolute;

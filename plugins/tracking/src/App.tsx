@@ -14,7 +14,6 @@ export async function readFolder(kasten: Kasten): Promise<Folder> {
   return answer.status === HTTP_OK ? { state: 'read', listing: answer.body } : { state: 'unreachable' };
 }
 
-/** The folder as Kasten's port last gave it: read before the first render, again after each change the plugin makes or its host tells of. */
 export function App({ kasten, first, now = () => new Date() }: { kasten: Kasten; first: Folder; now?: () => Date }) {
   const messages = messagesFor(kasten.init.locale);
   const { folder, reload } = useFolder(kasten, first);
@@ -41,7 +40,6 @@ export function useFolder(kasten: Kasten, first: Folder) {
     latest.current += 1;
     const read = latest.current;
     const answer = await readFolder(kasten);
-    // A read that fails after one that worked keeps the page as it was, as the pinned tab does.
     if (read === latest.current) setFolder((shown) => (answer.state === 'read' ? answer : shown));
   };
   const onChange = useEffectEvent(() => void reload());

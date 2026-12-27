@@ -10,8 +10,8 @@ interface ClockOptions {
 }
 
 /**
- * The time, each minute and when the page shows again. The note is read again at the same moments:
- * Kasten sends a plugin nothing after `init`, so this is how a change made in Obsidian comes in.
+ * The note is read again at the same moments: Kasten sends a plugin nothing after `init`, so this is how a change
+ * made in Obsidian comes in.
  */
 export function useClock({ session, page, now }: ClockOptions): Date {
   const [time, setTime] = useState(now);

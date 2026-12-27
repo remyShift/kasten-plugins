@@ -1,7 +1,5 @@
 name: Check the index
 
-# Every pull request is checked as Kasten will read the index: fields, then for each entry added or
-# changed, its archive downloaded, hashed, and its manifest read against the entry.
 on:
   pull_request:
   push:
@@ -30,8 +28,6 @@ jobs:
           fi
       - run: node scripts/check-entries.mjs plugins.json "$RUNNER_TEMP/base.json"
 
-  # The script reads archives, hashes and manifests as Kasten does; Kasten's own test of that agreement
-  # (src/plugins/registry-check.test.ts) runs here against the script this change brings.
   same-reading-as-kasten:
     runs-on: ubuntu-latest
     steps:

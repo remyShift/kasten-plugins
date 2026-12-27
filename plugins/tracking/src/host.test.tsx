@@ -15,7 +15,6 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-/** A folder in memory, whose host tells of every change, the plugin's own included. */
 function folderInMemory(first: Record<string, Properties>) {
   const notes = new Map(Object.entries(first));
   const listeners = new Set<() => void>();
@@ -58,7 +57,6 @@ function folderInMemory(first: Record<string, Properties>) {
   return { kasten, sent, listeners, notes, write };
 }
 
-/** As Kasten's Obsidian plugin mounts it: in a shadow root, in a window that is not the one the code runs in. */
 async function mount(notes: Record<string, Properties>) {
   const page = document.body.appendChild(document.createElement('iframe')).contentDocument!;
   const shadow = page.body.appendChild(page.createElement('div')).attachShadow({ mode: 'open' });
@@ -104,13 +102,11 @@ it('changes a status without looping on its own write', async () => {
   await user.selectOptions(statusOf('Acme'), 'Applied');
   expect(notes.get('Acme')).toEqual({ status: 'Applied' });
   expect(statusOf('Acme').value).toBe('Applied');
-  // One reading for the change told of, one that the plugin always makes after a write.
   expect(sent.slice(before).map(({ type }) => type)).toEqual(['setProperties', 'listNotes', 'listNotes']);
 });
 
 it('keeps saying a change was refused when the host tells of the change that refused it', async () => {
   const { notes, listeners, inside, statusOf, user } = await mount({ Acme: { status: 'Found' } });
-  // Written, but not told of yet.
   notes.set('Acme', { status: 'Interview' });
   await user.selectOptions(statusOf('Acme'), 'Applied');
   const refused = en.pinned.conflict('Interview');

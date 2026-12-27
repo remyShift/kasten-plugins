@@ -13,7 +13,6 @@ interface TaskStatus {
   rawStatus: PropertyValue;
 }
 
-/** `raw` is null once the note has no status, so a change expects none. */
 interface Known {
   raw: PropertyValue | null;
   shown: string;
@@ -23,11 +22,6 @@ const HTTP_OK = 200;
 const HTTP_CONFLICT = 409;
 const HTTP_NOT_FOUND = 404;
 
-/**
- * The change expects the status as the note wrote it (ADR 0010); when it changed on disk meanwhile,
- * nothing is written and the status found there is shown instead. The stamp takes the colour of the
- * status it shows, which may not yet be the page's after a conflict (ADR 0016).
- */
 export function StatusSelect({
   path,
   title,
@@ -73,9 +67,8 @@ function useStatusChange({ path, status, rawStatus }: TaskStatus) {
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   if (!same(seen, rawStatus)) {
-    // The page brought newer data (a refresh): it wins over what the select last heard, and a
-    // notice about an older status no longer applies. A host that tells of changes brings, right after
-    // a conflict, the very status its notice is about: that one stays.
+    // A host that tells of changes brings, right after a conflict, the very status its notice is about: that one
+    // stays.
     setSeen(rawStatus);
     setKnown({ raw: rawStatus, shown: status });
     if (!kasten.onFolderChange || !same(known.raw, rawStatus)) setProblem(null);
@@ -104,7 +97,6 @@ function useStatusChange({ path, status, rawStatus }: TaskStatus) {
   return { known, saving, problem, change };
 }
 
-/** Kasten's port answers a write the server never got with a 503 (ADR 0031), read here as a failure. */
 function sendChange(
   kasten: Kasten,
   { path, status, expected }: { path: string; status: string; expected: PropertyValue | null },

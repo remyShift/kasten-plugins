@@ -12,7 +12,6 @@ const HEAD = `| Time | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
 const RUN = '| 18:30-19:30 | Run |  |  |  |  |  |  |\n';
 const WEEK = `${HEAD}${RUN}`;
 const WORK = '| 09:00-12:00 |  | Work |  |  |  |  |  |\n';
-/** A Tuesday. */
 const NOW = new Date(2026, 11, 15, 14, 40);
 const HOUR = 60;
 const COLUMN = 100;
@@ -22,17 +21,14 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-/** The document of a second window, with classes of its own: nothing in it is an instance of the first one's. */
 function secondWindow(): Document {
   const frame = document.body.appendChild(document.createElement('iframe'));
   const page = frame.contentDocument!;
   const { prototype } = (frame.contentWindow as unknown as typeof globalThis).Element;
-  // jsdom lays nothing out and scrolls nothing.
   Object.assign(prototype, { scrollIntoView: vi.fn(), scrollTo: vi.fn(), setPointerCapture: vi.fn() });
   return page;
 }
 
-/** As Kasten's Obsidian plugin mounts it: in a shadow root, in a window that is not the one the code runs in. */
 async function mount() {
   const page = secondWindow();
   const shadow = page.body.appendChild(page.createElement('div')).attachShadow({ mode: 'open' });
@@ -65,7 +61,6 @@ async function mount() {
   };
 }
 
-/** On a grid of 7 columns of 100px, one pixel a minute. */
 const at = (column: number, hours: number) => ({
   clientX: column * COLUMN + COLUMN / 2,
   clientY: hours * HOUR,
@@ -116,7 +111,6 @@ it('reads the note again when the document it is in shows again, after a move to
   expect(reads()).toBe(2);
   document.body.append(shadow.host);
   expect(container.ownerDocument).toBe(document);
-  // The page finds its new document at its next render.
   await showAgain(page);
   const before = reads();
   await showAgain(document);

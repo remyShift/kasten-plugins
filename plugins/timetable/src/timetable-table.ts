@@ -1,19 +1,15 @@
 import { parseRange, type Range } from './time';
 
-/** 0 is Monday. */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface Line {
   text: string;
-  /** As written, empty on a last line with no break. */
   eol: string;
 }
 
 /** Where a slot stands in the body it was read from: meaningless in any other body. */
 export interface SlotPlace {
-  /** The row's line in the body, from 0. */
   line: number;
-  /** The day's column, from 0, in the note's own order. */
   column: number;
 }
 
@@ -25,16 +21,13 @@ export interface Slot extends SlotPlace {
 export interface Row {
   line: number;
   range: Range;
-  /** One text per day, empty when the day has no slot. */
   cells: string[];
 }
 
 export interface Timetable {
   days: Weekday[];
   rows: Row[];
-  /** The rows whose range or cells do not read, as written. */
   unread: string[];
-  /** The last line of the table: its delimiter when it has no row. */
   lastLine: number;
 }
 
@@ -46,7 +39,6 @@ const DAY_NAMES = [
 ];
 const FENCE = /^\s*(?:```|~~~)/;
 const DELIMITER_CELL = /^:?-+:?$/;
-/** A `|` that closes a cell, not one written `\|` inside it. */
 const CELL_BORDER = /(?<!\\)\|/;
 
 export function linesOf(body: string): Line[] {
@@ -59,7 +51,6 @@ export function linesOf(body: string): Line[] {
     });
 }
 
-/** The line cut at its borders: `before` and `after` are what stands outside the outer ones, if any. */
 export function cutCells(text: string): { before: string[]; cells: string[]; after: string[] } {
   const parts = text.split(CELL_BORDER);
   const opens = parts.length > 1 && parts[0]?.trim() === '';
@@ -71,7 +62,6 @@ export function cutCells(text: string): { before: string[]; cells: string[]; aft
   };
 }
 
-/** The first table of the body whose header is a column of any name, then the seven days. */
 export function readTimetable(body: string): Timetable | null {
   const lines = linesOf(body);
   let fenced = false;
@@ -83,7 +73,6 @@ export function readTimetable(body: string): Timetable | null {
   return null;
 }
 
-/** In the order of the rows, then of the days. */
 export function slotsOf({ rows }: Timetable): Slot[] {
   return rows.flatMap(({ line, range, cells }) =>
     cells.flatMap((text, column) => (text === '' ? [] : [{ line, column, range, text }])),

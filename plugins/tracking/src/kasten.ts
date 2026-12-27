@@ -1,8 +1,3 @@
-/**
- * The plugin's side of Kasten's API v1 (ADR 0031): `init` brings a port, every request goes through
- * it with an id, and the reply carrying that id settles it.
- */
-
 export interface Typeface {
   family: string;
   url: string;
@@ -15,7 +10,6 @@ export interface Init {
   type: 'init';
   apiVersion: number;
   locale: string;
-  /** The tab's `tabLabel` and `folder`, and the plugin's own settings. */
   settings: Record<string, string>;
   tokens: {
     colors: Record<string, string>;
@@ -35,10 +29,6 @@ export type Request = { type: string } & Record<string, unknown>;
 export interface Kasten {
   init: Init;
   request: <T = unknown>(request: Request) => Promise<Answer<T>>;
-  /**
-   * Given by a host that knows when the folder's notes change, the plugin's own writes included; Kasten's port
-   * has none. The listener is called after each change, until the function this returns is called.
-   */
   onFolderChange?: (listener: () => void) => () => void;
 }
 
@@ -72,7 +62,6 @@ function requester(port: MessagePort): Kasten['request'] {
     });
 }
 
-/** Under the design system's names, so the plugin's styles read `var(--color-ink)` as Kasten's do. */
 function applyTokens(tokens: Init['tokens'], document: Document): void {
   const root = document.documentElement.style;
   for (const [name, value] of Object.entries(tokens.colors)) root.setProperty(`--color-${name}`, value);

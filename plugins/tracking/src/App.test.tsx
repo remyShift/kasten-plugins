@@ -10,7 +10,6 @@ const listing = (status: string): Listing => ({
   notes: [{ path: 'Jobs/Acme.md', title: 'Acme', properties: { status }, modified: 0 }],
 });
 
-/** A port whose `listNotes` answers wait until the test settles them, in any order. */
 function slowKasten() {
   const waiting: ((answer: Answer) => void)[] = [];
   const request = () => new Promise<Answer>((resolve) => waiting.push(resolve));

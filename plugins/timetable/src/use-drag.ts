@@ -3,10 +3,8 @@ import { columnAt, landing, minutesAt, type GridPoint, type Landing, type Press 
 import { slotInTheWay } from './timetable-edit';
 import type { Slot } from './timetable-table';
 
-/** Under this, a press is a click whose hand shook. */
 const DRAG_THRESHOLD_PX = 4;
 
-/** A pointer over the grid; `across` is how many columns from the left, in fractions of one. */
 interface PointerSpot extends GridPoint {
   across: number;
 }
@@ -14,9 +12,7 @@ interface PointerSpot extends GridPoint {
 export interface Drag {
   press: Press;
   landing: Landing;
-  /** The slot already there: the drop is refused. */
   blockedBy: Slot | null;
-  /** How far the pointer carried the slot, in minutes and in columns. */
   shift: { minutes: number; columns: number };
 }
 
@@ -24,7 +20,6 @@ interface DragOptions {
   days: RefObject<HTMLElement | null>;
   columns: number;
   slots: Slot[];
-  /** Called once the press becomes a drag; what it gives is called when the drag ends. */
   onStart: () => () => void;
   onDrop: (press: Press, landing: Landing) => void;
   onClickEmpty: (spot: GridPoint) => void;
@@ -38,7 +33,6 @@ interface Pressed {
   release: (() => void) | null;
 }
 
-/** Dragging over the days: a slot moves, its bottom edge resizes it, an empty place draws a new one. */
 export function useDrag({ days, columns, slots, onStart, onDrop, onClickEmpty }: DragOptions) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const pressed = useRef<Pressed | null>(null);
@@ -69,7 +63,6 @@ export function useDrag({ days, columns, slots, onStart, onDrop, onClickEmpty }:
     if (!held.release && !isFarFrom(held, event)) return;
     if (!held.release) {
       held.release = onStart();
-      // The pointer is followed out of the grid, and its release is no click on what is under it.
       days.current!.setPointerCapture(event.pointerId);
     }
     setDrag(dragTo(held, spotOf(event), slots));
@@ -128,7 +121,6 @@ function useEscape({ days, drag, cancel }: EscapeOptions) {
   }, [days, isDragging]);
 }
 
-/** The form and a slot's links stand on the grid without being part of it. */
 const isStill = (target: Element) => target.closest('[data-still]') !== null;
 
 function pressOn(target: Element, slots: Slot[], at: GridPoint): Press {
@@ -138,7 +130,6 @@ function pressOn(target: Element, slots: Slot[], at: GridPoint): Press {
   return { kind: target.closest('[data-resize]') ? 'resize' : 'move', slot, at };
 }
 
-/** Which slot it is in one body; from one body to the next, its line may change. */
 export const slotKey = ({ line, column }: Slot) => `${line}:${column}`;
 
 const isFarFrom = (held: Pressed, { clientX, clientY }: PointerEvent) =>

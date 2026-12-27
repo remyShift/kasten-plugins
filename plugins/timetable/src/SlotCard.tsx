@@ -6,12 +6,9 @@ import type { Slot } from './timetable-table';
 
 interface SlotCardProps {
   slot: Slot;
-  /** Its activity's drawer colour. */
   tone: number | undefined;
   day: string;
-  /** Carried by the pointer, over a place it can take or not. */
   lifted?: 'free' | 'refused';
-  /** Its form is open. */
   isOpen?: boolean;
   onOpen: () => void;
 }

@@ -10,11 +10,10 @@ import {
 } from './timetable-table';
 
 /**
- * Changes to the timetable, from a note's body to its body. Each touches as few lines as it can: the
- * note is the user's, and Obsidian's git history shows every line rewritten.
+ * Each change touches as few lines as it can: the note is the user's, and Obsidian's git history shows every line
+ * rewritten.
  */
 
-/** What a slot should be: its day's column, its range and its text, on one line. */
 export interface Placement {
   column: number;
   range: Range;
@@ -60,7 +59,6 @@ export function replaceSlot(body: string, slot: SlotPlace, placement: Placement)
   return bodyOf(withoutEmptied(table.lines, source));
 }
 
-/** The slot a placement would overlap, `moved` being the one it replaces. */
 export function slotInTheWay(slots: Slot[], placement: Omit<Placement, 'text'>, moved?: SlotPlace): Slot | null {
   return (
     slots.find(
@@ -86,7 +84,6 @@ function rowAt({ timetable }: OpenTable, { line }: SlotPlace) {
   return row;
 }
 
-/** Frees the slot's cell and gives its line, which may be left with no slot. */
 function clearCell(table: OpenTable, slot: SlotPlace): Line {
   rowAt(table, slot).cells[slot.column] = '';
   const line = table.lines[slot.line]!;
@@ -99,7 +96,6 @@ function withoutEmptied(lines: Line[], row: Line): Line[] {
   if (days.some((cell) => cell.trim() !== '')) return lines;
   const at = lines.indexOf(row);
   const kept = lines.toSpliced(at, 1);
-  // The body ended without a line break: it still does.
   const last = kept.at(-1);
   if (row.eol === '' && last) last.eol = '';
   return kept;
@@ -126,12 +122,10 @@ const startsAfter = (one: Range, other: Range) =>
 function insertRow(lines: Line[], at: number, text: string): void {
   const above = lines[at - 1]!;
   const eol = above.eol;
-  // The table closed a body with no final line break: the new row now does.
   if (eol === '') above.eol = lines[0]?.eol || '\n';
   lines.splice(at, 0, { text, eol });
 }
 
-/** The line with one day's cell rewritten, the others byte for byte; cells the row left out are added. */
 function withCell(line: string, column: number, text: string): string {
   const { before, cells, after } = cutCells(line);
   const at = column + 1;

@@ -16,7 +16,6 @@ interface Filters {
 interface ArrivalsViewProps {
   tasks: TrackedTask[];
   columns: string[];
-  /** Those to filter by. */
   statuses: string[];
   colors: Record<string, string>;
   today: string;
@@ -25,7 +24,6 @@ interface ArrivalsViewProps {
 export function ArrivalsView({ tasks, columns, statuses, colors, today }: ArrivalsViewProps) {
   const messages = useMessages();
   const filters = useFilters(tasks, columns);
-  // The status filtered by stays on offer once its last task moves away, so the filter holds.
   const offered = columns.filter((column) => statuses.includes(column) || column === filters.filter.status);
   const shown = filterTasks(tasks, filters.filter);
   const days = arrivalsByDay(shown);
@@ -49,10 +47,6 @@ export function ArrivalsView({ tasks, columns, statuses, colors, today }: Arriva
   );
 }
 
-/**
- * Kept to those the tasks still offer: a refresh can take away a status, a property or a value,
- * and such a filter no longer applies.
- */
 function useFilters(tasks: TrackedTask[], columns: string[]): Filters {
   const [chosen, setFilter] = useState<TaskFilter>({});
   const properties = filterableProperties(tasks);

@@ -20,10 +20,6 @@ const VIEW_BUTTON =
 const STATUS_COUNT = 'status-stamp px-2.5 py-0.5 text-13';
 const EMPTY_STATUS_COUNT = 'status-stamp px-2.5 py-0.5 text-13 opacity-40';
 
-/**
- * The page Kasten's pinned tab drew before ADR 0031, in the plugin's frame: the view is chosen here, not in
- * the address. No top padding: the tab's page already sets the one the pinned tab has.
- */
 export function Page({ tracking, today }: { tracking: Tracking; today: Date }) {
   const { kasten, messages } = usePlugin();
   const [requested, setRequested] = useState<PinnedView | null>(null);
@@ -77,7 +73,6 @@ function PageHeader({ label, folder, tracking, messages }: PageParts) {
   );
 }
 
-/** The folder's notes that are no task, so one whose status is missing or misnamed does not vanish without a word. */
 function WithoutStatus({ notes, messages }: { notes: Tracking['withoutStatus']; messages: Messages }) {
   if (notes.length === 0) return null;
   return (

@@ -1,4 +1,3 @@
-/** Minutes since midnight; `end` may be the next midnight. */
 export interface Range {
   start: number;
   end: number;
@@ -6,11 +5,9 @@ export interface Range {
 
 export const MINUTES_PER_HOUR = 60;
 export const MINUTES_PER_DAY = 1440;
-/** What a gesture snaps to, and the shortest slot it makes. */
 export const SNAP_MINUTES = 15;
 
 const TIME_DIGITS = 2;
-/** `09:00`, `9:00`, `9h` or `9h30`. */
 const TIME = /^(\d{1,2})(?::(\d{2})|h(\d{2})?)$/i;
 const RANGE_SEPARATOR = /\s*[-–]\s*/;
 

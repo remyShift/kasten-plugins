@@ -5,10 +5,8 @@ const OK = 200;
 const NOT_FOUND = 404;
 const CONFLICT = 409;
 const UNAVAILABLE = 503;
-/** The one link of these tests that leads to no note. */
 const DEAD_LINK = 'Nowhere';
 
-/** The plugin's note on Kasten's side, answering as API v2 does. */
 class NoteOnDisk {
   isReachable = true;
   readonly listeners = new Set<() => void>();
@@ -44,7 +42,6 @@ class NoteOnDisk {
   private current = () => ({ body: this.body, version: this.version() });
 }
 
-/** Kasten's side of the port, over a note that holds `first`, or none: what the plugin's tests stand on. */
 export function fakeKasten(first: string | null, settings: Record<string, string> = {}) {
   const note = new NoteOnDisk(first);
   const sent: Request[] = [];
@@ -62,7 +59,6 @@ export function fakeKasten(first: string | null, settings: Record<string, string
   };
   return {
     kasten: { init, request } as Kasten,
-    /** The same, from a host that tells of every change of the note, the plugin's own included. */
     telling: { init, request, onFolderChange } as Kasten,
     listeners: note.listeners,
     sent,
@@ -70,7 +66,6 @@ export function fakeKasten(first: string | null, settings: Record<string, string
     edit: (text: string) => note.write(text),
     stop: () => (note.isReachable = false),
     restart: () => (note.isReachable = true),
-    /** Holds every answer back until the function it gives is called. */
     pause: () => {
       let open = () => {};
       gate = new Promise((resolve) => (open = resolve));

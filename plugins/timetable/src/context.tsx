@@ -4,14 +4,11 @@ import type { Kasten } from './kasten';
 import type { TimetableSession } from './session';
 import type { TextPart } from './text-parts';
 
-/** What every part of the tab reaches. */
 export interface Plugin {
   kasten: Kasten;
   messages: Messages;
   session: TimetableSession;
-  /** The page's element, which says what document it is in: a host may draw it in a shadow root, or in another window. */
   page: RefObject<HTMLElement | null>;
-  /** Kasten opens the note a slot's link leads to: the plugin cannot know where it is (ADR 0035). */
   openLink: (link: TextPart) => void;
 }
 
