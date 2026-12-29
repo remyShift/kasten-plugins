@@ -14,7 +14,8 @@ function days(main: Locator) {
   );
 }
 
-const viewText = async (main: Locator) => (await main.locator('nav + div').innerText()).replace(/\s+/g, ' ').trim();
+const viewText = async (main: Locator) =>
+  (await main.locator(':scope > :last-child').innerText()).replace(/\s+/g, ' ').trim();
 
 const unfold = (main: Locator, day: RegExp) => main.getByRole('button', { name: day }).click();
 
@@ -82,6 +83,31 @@ test('the plugin shows every status change day by day, and the offers due for a 
   expect(followUps).toContain('Acme - Frontend developer');
   expect(followUps).toMatch(/\d+ jours en « Applied » · depuis le mercredi 9 décembre/);
   expect(followUps).not.toContain('Initech');
+});
+
+test('a click on a status or a word in the search narrows every view, and a second click gives the offers back', async ({
+  page,
+}) => {
+  await page.goto('/plugins/tracking');
+  await shown(page);
+  const frame = plugin(page).locator('main');
+  const offers = () => frame.locator('section li [id$="-title"]').allTextContents();
+  const applied = frame.getByRole('button', { name: 'Applied : 1' });
+  await applied.click();
+  await expect(applied).toHaveAttribute('aria-pressed', 'true');
+  await expect(frame.getByText('1 sur 3')).toBeVisible();
+  expect(await offers()).toEqual(['Acme - Frontend developer']);
+  await expect(frame.getByRole('button', { name: 'Rejected : 0' })).toBeDisabled();
+  await frame.getByRole('button', { name: 'Historique' }).click();
+  expect((await days(frame)).flatMap(({ lines }) => lines)).toEqual([
+    'Applied : Acme - Frontend developer',
+    'Found : Acme - Frontend developer',
+  ]);
+  await applied.click();
+  await frame.getByRole('button', { name: 'Par jour d’arrivée' }).click();
+  await frame.getByRole('searchbox', { name: 'Chercher dans les fiches' }).fill('GLOBEX lyon');
+  await expect(frame.getByText('1 sur 3')).toBeVisible();
+  expect(await offers()).toEqual(['Globex - Fullstack engineer']);
 });
 
 test("a task's note opens in Kasten, and its offer's address in a new tab", async ({ page }) => {

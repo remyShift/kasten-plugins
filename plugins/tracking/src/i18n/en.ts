@@ -28,12 +28,8 @@ export const en: Messages = {
     missingColumns: (note: string, columns: string[]) =>
       `Columns, in order, live in ${note} as a columns property; without one: ${columns.join(', ')}.`,
     filtersLabel: 'Filters',
-    statusFilter: 'Status',
-    allStatuses: 'All',
-    propertyFilter: 'Property',
-    noProperty: 'None',
-    valueFilter: 'Value',
-    allValues: 'All',
+    search: 'Search the notes',
+    searchHint: 'Try a town, a name…',
     shown: (count: number, total: number) =>
       count === total ? `${number(total)} ${plural(total, 'task', 'tasks')}` : `${number(count)} of ${number(total)}`,
     noMatch: 'Nothing gets through these filters. Loosen up a little.',

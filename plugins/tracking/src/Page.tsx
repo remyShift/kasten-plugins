@@ -1,11 +1,13 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { ArrivalsView } from './ArrivalsView';
 import { NoteLink, usePlugin } from './context';
+import { filterTasks } from './filters';
 import { FollowUpsView } from './FollowUpsView';
 import { HistoryView } from './HistoryView';
 import type { Messages } from './i18n/fr';
 import { pickView, type Tracking } from './model';
 import { localDay } from './task-days';
+import { FilterBar, StatusButtons, useTaskFilters, type Filters } from './TaskFilters';
 import type { PinnedView } from './view-settings';
 
 interface PageParts {
@@ -13,21 +15,22 @@ interface PageParts {
   folder: string;
   tracking: Tracking;
   messages: Messages;
+  filters: Filters;
 }
 
 const VIEW_BUTTON =
   'cursor-pointer border border-line bg-card px-3 py-2 font-grotesk text-14 font-bold aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent';
-const STATUS_COUNT = 'status-stamp px-2.5 py-0.5 text-13';
-const EMPTY_STATUS_COUNT = 'status-stamp px-2.5 py-0.5 text-13 opacity-40';
 
 export function Page({ tracking, today }: { tracking: Tracking; today: Date }) {
   const { kasten, messages } = usePlugin();
   const [requested, setRequested] = useState<PinnedView | null>(null);
+  const filters = useTaskFilters({ tasks: tracking.tasks, columns: tracking.columns });
   const parts = {
     label: kasten.init.settings.tabLabel ?? '',
     folder: kasten.init.settings.folder ?? '',
     tracking,
     messages,
+    filters,
   };
   return (
     <main className="mx-auto flex max-w-page flex-col gap-6 pb-16">
@@ -38,7 +41,7 @@ export function Page({ tracking, today }: { tracking: Tracking; today: Date }) {
   );
 }
 
-function PageHeader({ label, folder, tracking, messages }: PageParts) {
+function PageHeader({ label, folder, tracking, messages, filters }: PageParts) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-col gap-1.5">
@@ -56,19 +59,7 @@ function PageHeader({ label, folder, tracking, messages }: PageParts) {
           </p>
         )}
       </div>
-      {tracking.counts.length > 0 && (
-        <ul aria-label={messages.pinned.countsLabel} className="flex flex-wrap gap-2">
-          {tracking.counts.map(({ status, count }) => (
-            <li
-              key={status}
-              className={count === 0 ? EMPTY_STATUS_COUNT : STATUS_COUNT}
-              style={{ '--status': tracking.colors[status] } as CSSProperties}
-            >
-              {messages.pinned.field(status)} {count}
-            </li>
-          ))}
-        </ul>
-      )}
+      <StatusButtons tracking={tracking} current={filters.filter.status} onToggle={filters.toggleStatus} />
     </header>
   );
 }
@@ -92,39 +83,47 @@ function WithoutStatus({ notes, messages }: { notes: Tracking['withoutStatus']; 
   );
 }
 
-function PageBody({
-  view,
-  onView,
-  today,
-  ...parts
-}: PageParts & { view: PinnedView; onView: (view: PinnedView) => void; today: string }) {
-  const { tracking, messages } = parts;
+interface ViewProps {
+  view: PinnedView;
+  today: string;
+}
+
+function PageBody({ view, onView, today, ...parts }: PageParts & ViewProps & { onView: (view: PinnedView) => void }) {
+  const { tracking, messages, filters } = parts;
   if (tracking.project === null) return <Missing {...parts} />;
   if (tracking.tasks.length === 0) return <p className="card px-5 py-4">{messages.pinned.noTasks}</p>;
+  const tasks = filterTasks(tracking.tasks, filters.filter);
+  const followUps = tracking.followUps.filter(({ task }) => tasks.includes(task));
+  const kept = { ...tracking, tasks, followUps };
+  const hidesAll = tasks.length === 0 || (view === 'followUps' && isEmptied(tracking.followUps, followUps));
   return (
     <>
-      <ViewButtons {...parts} current={view} onView={onView} />
-      {view === 'arrivals' && (
-        <ArrivalsView
-          tasks={tracking.tasks}
-          columns={tracking.columns}
-          statuses={tracking.counts.map(({ status }) => status)}
-          colors={tracking.colors}
-          today={today}
-        />
-      )}
-      {view === 'history' && <HistoryView tasks={tracking.tasks} today={today} messages={messages} />}
-      {view === 'followUps' && (
-        <FollowUpsView
-          followUps={tracking.followUps}
-          rules={tracking.followUp}
-          columns={tracking.columns}
-          colors={tracking.colors}
-          today={today}
-          messages={messages}
-        />
+      <ViewButtons {...parts} tracking={kept} current={view} onView={onView} />
+      <FilterBar filters={filters} shown={tasks.length} total={tracking.tasks.length} />
+      {hidesAll ? (
+        <p className="card px-5 py-4">{messages.pinned.noMatch}</p>
+      ) : (
+        <View tracking={kept} messages={messages} view={view} today={today} />
       )}
     </>
+  );
+}
+
+const isEmptied = (all: unknown[], kept: unknown[]) => all.length > 0 && kept.length === 0;
+
+function View({ tracking, messages, view, today }: Pick<PageParts, 'tracking' | 'messages'> & ViewProps) {
+  const { tasks, columns, colors } = tracking;
+  if (view === 'arrivals') return <ArrivalsView tasks={tasks} columns={columns} colors={colors} today={today} />;
+  if (view === 'history') return <HistoryView tasks={tasks} today={today} messages={messages} />;
+  return (
+    <FollowUpsView
+      followUps={tracking.followUps}
+      rules={tracking.followUp}
+      columns={columns}
+      colors={colors}
+      today={today}
+      messages={messages}
+    />
   );
 }
 
