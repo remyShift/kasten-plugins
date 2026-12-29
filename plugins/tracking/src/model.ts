@@ -1,11 +1,13 @@
 import { statusColors } from './colors';
-import { followUpsDue, localDay, type DatedTask, type FollowUp } from './task-days';
+import { followUpsDue, historyEntries, localDay, type DatedTask, type FollowUp } from './task-days';
 import { pinnedViewSettings, type PinnedView, type PinnedViewSettings } from './view-settings';
 import type { Properties, PropertyValue, Task } from './vault-types';
 
 export interface Listing {
   notes: { path: string; title: string; properties: Properties; modified: number }[];
   statuses: string[];
+  /** How the vault writes a day. Kasten gives it since 0.16.0. */
+  dateFormat?: string;
 }
 
 export type TrackedTask = Task & DatedTask & { statusDate: StatusDate | null };
@@ -41,13 +43,13 @@ export function trackingOf(listing: Listing, folder: string, today: Date): Track
   const name = folder.split('/').pop() ?? folder;
   const expectedNote = `${folder}/${name}.md`;
   const projectNote = listing.notes.find((note) => note.path === expectedNote) ?? null;
-  const { colors, dates, dateFormat, ...viewSettings } = pinnedViewSettings(projectNote?.properties);
+  const { colors, dates, dateFormat, historyFormat, ...viewSettings } = pinnedViewSettings(
+    projectNote?.properties,
+    listing.dateFormat,
+  );
   const offered = offeredViews(viewSettings);
   const columns = listing.statuses;
-  const tasks = tasksOf(listing, expectedNote, (status) => {
-    const property = Object.hasOwn(dates, status) ? dates[status] : undefined;
-    return property ? { property, format: dateFormat } : null;
-  });
+  const tasks = tasksOf(listing, expectedNote, { dates, dateFormat, historyFormat });
   const counts = listing.notes.length > 0 ? countsByStatus(columns, tasks) : [];
   return {
     project: listing.notes.length > 0 ? { name, folder, note: projectNote?.path ?? null } : null,
@@ -93,7 +95,11 @@ function offeredViews({ view, followUp }: Pick<PinnedViewSettings, 'view' | 'fol
   return { followUp, views, view: views.includes(view) ? view : ALWAYS_OFFERED[0] };
 }
 
-function tasksOf(listing: Listing, projectNote: string, dateOf: (status: string) => StatusDate | null): TrackedTask[] {
+function tasksOf(
+  listing: Listing,
+  projectNote: string,
+  { dates, dateFormat, historyFormat }: Pick<PinnedViewSettings, 'dates' | 'dateFormat' | 'historyFormat'>,
+): TrackedTask[] {
   return listing.notes
     .flatMap((note): TrackedTask[] => {
       const rawStatus = note.properties.status;
@@ -101,7 +107,10 @@ function tasksOf(listing: Listing, projectNote: string, dateOf: (status: string)
       if (status === null || rawStatus === undefined) return [];
       const { path, title, properties } = note;
       const modified = localDay(new Date(note.modified));
-      return [{ path, title, status, rawStatus, properties, modified, statusDate: dateOf(status) }];
+      const history = historyEntries(properties.history, historyFormat);
+      const property = Object.hasOwn(dates, status) ? dates[status] : undefined;
+      const statusDate = property ? { property, format: dateFormat } : null;
+      return [{ path, title, status, rawStatus, properties, history, modified, statusDate }];
     })
     .toSorted(byTitle);
 }

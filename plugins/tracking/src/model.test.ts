@@ -113,6 +113,37 @@ describe('trackingOf', () => {
     expect(tracking.counts, 'no count stamps, as on the pinned tab').toEqual([]);
     expect(tracking.views).toEqual(['arrivals', 'history']);
   });
+
+  it('reads a history written in the vault’s format, which Kasten gives, or the project note', () => {
+    const [projectNote] = LISTING.notes;
+    const acme = note('Jobs/Acme.md', { status: 'Applied', history: ['01-12-2026 Found', '02-12-2026 Applied'] });
+    const read = (listing: Partial<Listing>, format?: string) => {
+      const properties = { ...projectNote!.properties, ...(format ? { dateFormat: format } : {}) };
+      return trackingOf({ ...LISTING, notes: [{ ...projectNote!, properties }, acme], ...listing }, 'Jobs', TODAY);
+    };
+    const days = ({ tasks }: ReturnType<typeof read>) => tasks[0]?.history.map(({ day }) => day);
+    expect(days(read({ dateFormat: 'DD-MM-YYYY' }))).toEqual(['2026-12-01', '2026-12-02']);
+    expect(days(read({}, 'DD-MM-YYYY'))).toEqual(['2026-12-01', '2026-12-02']);
+    expect(days(read({ dateFormat: 'MM-DD-YYYY' }, 'DD-MM-YYYY')), 'Kasten writes it in the vault’s format').toEqual([
+      '2026-01-12',
+      '2026-02-12',
+    ]);
+    expect(days(read({ dateFormat: 'YYYY-MM-DD' }, 'DD-MM-YYYY')), 'YYYY-MM-DD is read anyway').toEqual([
+      '2026-12-01',
+      '2026-12-02',
+    ]);
+    expect(read({ dateFormat: 'DD-MM-YYYY' }).followUps.map(({ since, dated }) => [since, dated])).toEqual([
+      ['2026-12-02', true],
+    ]);
+    expect(days(read({})), 'no format known: nothing is guessed').toEqual([]);
+  });
+
+  it('writes the date of a status in the vault’s format when the project note names none', () => {
+    const [projectNote, ...others] = LISTING.notes;
+    const dated = { ...projectNote!, properties: { ...projectNote!.properties, dates: ['Applied: sent'] } };
+    const { tasks } = trackingOf({ ...LISTING, dateFormat: 'DD/MM/YYYY', notes: [dated, ...others] }, 'Jobs', TODAY);
+    expect(tasks[0]?.statusDate).toEqual({ property: 'sent', format: 'DD/MM/YYYY' });
+  });
 });
 
 describe('pickView', () => {

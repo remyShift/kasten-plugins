@@ -16,12 +16,20 @@ describe('the view settings a project note gives its pinned tab (ADR 0021)', () 
       followUp: { Applied: 7, 'Followed up': 14 },
       dates: { Interview: 'interview', Offer: 'answer by' },
       dateFormat: 'DD-MM-YYYY',
+      historyFormat: 'DD-MM-YYYY',
       colors: { Rejected: 'red', Interview: 'green' },
     });
   });
 
   it('gives the defaults to a note without them, or to no note at all', () => {
-    const defaults = { view: 'arrivals', followUp: {}, dates: {}, dateFormat: 'YYYY-MM-DD', colors: {} };
+    const defaults = {
+      view: 'arrivals',
+      followUp: {},
+      dates: {},
+      dateFormat: 'YYYY-MM-DD',
+      historyFormat: 'YYYY-MM-DD',
+      colors: {},
+    };
     expect(pinnedViewSettings({ columns: ['To do'] })).toEqual(defaults);
     expect(pinnedViewSettings(undefined)).toEqual(defaults);
   });
