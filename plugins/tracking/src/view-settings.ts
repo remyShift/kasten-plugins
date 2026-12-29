@@ -1,4 +1,6 @@
 import { columnColorsOf, type StatusColor } from './colors';
+import { isDayFormat, ISO_DAY_FORMAT } from './dates';
+import { APP_PROPERTIES } from './filters';
 import type { Properties, PropertyValue } from './vault-types';
 
 export const PINNED_VIEWS = ['arrivals', 'history', 'followUps'] as const;
@@ -7,6 +9,10 @@ export type PinnedView = (typeof PINNED_VIEWS)[number];
 export interface PinnedViewSettings {
   view: PinnedView;
   followUp: Record<string, number>;
+  /** The property that holds the date of a status, an interview's for instance. */
+  dates: Record<string, string>;
+  /** How those dates are written in the notes, in date tokens. */
+  dateFormat: string;
   colors: Record<string, StatusColor>;
 }
 
@@ -18,19 +24,33 @@ export function pinnedViewSettings(properties: Properties | undefined): PinnedVi
   return {
     view: isPinnedView(properties?.view) ? properties.view : DEFAULT_VIEW,
     followUp: followUpOf(properties?.followUp),
+    dates: datesOf(properties?.dates),
+    dateFormat: dateFormatOf(properties?.dateFormat),
     colors: columnColorsOf(properties?.colors),
   };
 }
 
 function followUpOf(value: PropertyValue | undefined): Record<string, number> {
-  if (!Array.isArray(value)) return {};
-  const followUp: Record<string, number> = {};
-  for (const item of value) {
-    if (typeof item !== 'string') continue;
+  const days = settingsByStatus(value).filter(([, text]) => /^\d+$/.test(text) && Number(text) > 0);
+  return Object.fromEntries(days.map(([status, text]) => [status, Number(text)]));
+}
+
+function datesOf(value: PropertyValue | undefined): Record<string, string> {
+  return Object.fromEntries(settingsByStatus(value).filter(([, property]) => !APP_PROPERTIES.has(property)));
+}
+
+function dateFormatOf(value: PropertyValue | undefined): string {
+  return typeof value === 'string' && value !== '' && isDayFormat(value) ? value : ISO_DAY_FORMAT;
+}
+
+/** Split at the last colon, since a status may hold one. */
+function settingsByStatus(value: PropertyValue | undefined): [status: string, setting: string][] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item): [string, string][] => {
+    if (typeof item !== 'string') return [];
     const colon = item.lastIndexOf(':');
     const status = item.slice(0, Math.max(colon, 0)).trim();
-    const days = item.slice(colon + 1).trim();
-    if (colon > 0 && status && /^\d+$/.test(days) && Number(days) > 0) followUp[status] = Number(days);
-  }
-  return followUp;
+    const setting = item.slice(colon + 1).trim();
+    return status && setting ? [[status, setting]] : [];
+  });
 }

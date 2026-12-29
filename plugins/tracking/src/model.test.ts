@@ -38,6 +38,20 @@ describe('trackingOf', () => {
     ]);
   });
 
+  it('says which property dates a task from its status, and in which format, as the project note does', () => {
+    const [projectNote, ...others] = LISTING.notes;
+    const dated = {
+      ...projectNote!,
+      properties: { ...projectNote!.properties, dates: ['Applied: sent'], dateFormat: 'DD-MM-YYYY' },
+    };
+    const { tasks } = trackingOf({ ...LISTING, notes: [dated, ...others] }, 'Jobs', TODAY);
+    expect(tasks.map(({ title, statusDate }) => [title, statusDate])).toEqual([
+      ['Acme', { property: 'sent', format: 'DD-MM-YYYY' }],
+      ['globex', null],
+      ['Numbered', null],
+    ]);
+  });
+
   it('dates each task by its note’s last change, in the reader’s own day', () => {
     expect(trackingOf(LISTING, 'Jobs', TODAY).tasks[0]?.modified).toBe('2026-12-10');
   });

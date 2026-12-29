@@ -5,6 +5,7 @@ import { filterableProperties, propertyText } from './filters';
 import { colorOf } from './colors';
 import type { TrackedTask } from './model';
 import { StatusSelect } from './StatusSelect';
+import { TaskDate } from './TaskDate';
 import { historyEntries, type HistoryEntry } from './task-days';
 import type { PropertyValue } from './vault-types';
 
@@ -87,16 +88,32 @@ function TaskHeader(props: {
         <WebLinks task={task} properties={props.properties} />
         {props.children}
       </div>
-      <div className="relative">
-        <StatusSelect
+      <TaskStage task={task} columns={props.columns} colors={props.colors} />
+    </div>
+  );
+}
+
+function TaskStage({ task, columns, colors }: Pick<TaskLineProps, 'task' | 'columns' | 'colors'>) {
+  return (
+    <div className="relative flex flex-col items-end gap-1.5">
+      <StatusSelect
+        path={task.path}
+        title={task.title}
+        status={task.status}
+        rawStatus={task.rawStatus}
+        columns={columns}
+        colors={colors}
+      />
+      {task.statusDate && (
+        <TaskDate
+          key={task.statusDate.property}
           path={task.path}
           title={task.title}
-          status={task.status}
-          rawStatus={task.rawStatus}
-          columns={props.columns}
-          colors={props.colors}
+          property={task.statusDate.property}
+          format={task.statusDate.format}
+          written={task.properties[task.statusDate.property]}
         />
-      </div>
+      )}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export interface TaskFilter {
   value?: string | null;
 }
 
-const APP_PROPERTIES = new Set(['status', 'history', 'parent']);
+export const APP_PROPERTIES = new Set(['status', 'history', 'parent']);
 
 export function propertyText(value: PropertyValue): string {
   return items(value).join(', ');
