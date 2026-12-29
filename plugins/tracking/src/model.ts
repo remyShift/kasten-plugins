@@ -8,7 +8,12 @@ export interface Listing {
   statuses: string[];
 }
 
-export type TrackedTask = Task & DatedTask;
+export type TrackedTask = Task & DatedTask & { statusDate: StatusDate | null };
+
+export interface StatusDate {
+  property: string;
+  format: string;
+}
 
 export interface Tracking {
   project: { name: string; folder: string; note: string | null } | null;
@@ -36,10 +41,13 @@ export function trackingOf(listing: Listing, folder: string, today: Date): Track
   const name = folder.split('/').pop() ?? folder;
   const expectedNote = `${folder}/${name}.md`;
   const projectNote = listing.notes.find((note) => note.path === expectedNote) ?? null;
-  const { colors, ...viewSettings } = pinnedViewSettings(projectNote?.properties);
+  const { colors, dates, dateFormat, ...viewSettings } = pinnedViewSettings(projectNote?.properties);
   const offered = offeredViews(viewSettings);
   const columns = listing.statuses;
-  const tasks = tasksOf(listing, expectedNote);
+  const tasks = tasksOf(listing, expectedNote, (status) => {
+    const property = Object.hasOwn(dates, status) ? dates[status] : undefined;
+    return property ? { property, format: dateFormat } : null;
+  });
   const counts = listing.notes.length > 0 ? countsByStatus(columns, tasks) : [];
   return {
     project: listing.notes.length > 0 ? { name, folder, note: projectNote?.path ?? null } : null,
@@ -80,19 +88,20 @@ export function pickView(tracking: Pick<Tracking, 'views' | 'view'>, requested: 
   return tracking.views.find((view) => view === requested) ?? tracking.view;
 }
 
-function offeredViews({ view, followUp }: Omit<PinnedViewSettings, 'colors'>) {
+function offeredViews({ view, followUp }: Pick<PinnedViewSettings, 'view' | 'followUp'>) {
   const views: PinnedView[] = Object.keys(followUp).length > 0 ? [...ALWAYS_OFFERED, 'followUps'] : [...ALWAYS_OFFERED];
   return { followUp, views, view: views.includes(view) ? view : ALWAYS_OFFERED[0] };
 }
 
-function tasksOf(listing: Listing, projectNote: string): TrackedTask[] {
+function tasksOf(listing: Listing, projectNote: string, dateOf: (status: string) => StatusDate | null): TrackedTask[] {
   return listing.notes
     .flatMap((note): TrackedTask[] => {
       const rawStatus = note.properties.status;
       const status = note.path === projectNote ? null : statusOf(rawStatus);
       if (status === null || rawStatus === undefined) return [];
       const { path, title, properties } = note;
-      return [{ path, title, status, rawStatus, properties, modified: localDay(new Date(note.modified)) }];
+      const modified = localDay(new Date(note.modified));
+      return [{ path, title, status, rawStatus, properties, modified, statusDate: dateOf(status) }];
     })
     .toSorted(byTitle);
 }

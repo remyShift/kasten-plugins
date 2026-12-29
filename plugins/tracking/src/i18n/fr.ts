@@ -44,6 +44,12 @@ export const fr = {
     waiting: (days: number, status: string) => `${days} jour${days > 1 ? 's' : ''} en « ${status} »`,
     since: (date: string) => `depuis le ${date}`,
     statusOf: (title: string) => `Statut de ${title}`,
+    dateOf: (property: string, title: string) => `${property} de ${title}`,
+    dateConflict: (written: string) =>
+      written
+        ? `La date a changé entre-temps (dans Obsidian ?) : c’est maintenant « ${written} ». Rien n’a été écrasé, rechoisis si besoin.`
+        : 'La date a été retirée entre-temps. Rien n’a été écrasé, rechoisis si besoin.',
+    dateFailed: 'La date n’a pas pu être changée.',
     conflict: (status: string) =>
       status
         ? `Le statut a changé entre-temps (dans Obsidian ?) : c’est maintenant « ${status} ». Rien n’a été écrasé, rechoisis si besoin.`

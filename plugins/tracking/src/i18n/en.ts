@@ -49,6 +49,12 @@ export const en: Messages = {
     waiting: (days: number, status: string) => `${number(days)} ${plural(days, 'day', 'days')} in “${status}”`,
     since: (date: string) => `since ${date}`,
     statusOf: (title: string) => `Status of ${title}`,
+    dateOf: (property: string, title: string) => `${property} of ${title}`,
+    dateConflict: (written: string) =>
+      written
+        ? `The date changed meanwhile (in Obsidian?): it now reads “${written}”. Nothing was overwritten; pick again if you need to.`
+        : 'The date was taken out meanwhile. Nothing was overwritten; pick again if you need to.',
+    dateFailed: 'The date could not be changed.',
     conflict: (status: string) =>
       status
         ? `The status changed meanwhile (in Obsidian?): it now reads “${status}”. Nothing was overwritten; pick again if you need to.`
