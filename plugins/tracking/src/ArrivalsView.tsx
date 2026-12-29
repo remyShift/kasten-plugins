@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { useMessages } from './context';
 import { dayLabel } from './day-label';
+import { DaySection } from './DaySection';
 import { filterableProperties, filterTasks, propertyValues, type TaskFilter } from './filters';
 import type { TrackedTask } from './model';
 import { arrivalsByDay, type ArrivedTask } from './task-days';
@@ -144,21 +145,14 @@ function ArrivalDay({
 }) {
   const messages = useMessages();
   return (
-    <section aria-label={label}>
-      <h2 className="font-grotesk text-22 font-bold first-letter:uppercase">
-        {label}
-        <span className="font-typewriter text-13 font-normal text-muted">
-          {' '}
-          · {messages.pinned.arrivals(tasks.length)}
-        </span>
-      </h2>
-      <ul className="mt-3 flex flex-col gap-2">
+    <DaySection label={label} count={messages.pinned.arrivals(tasks.length)}>
+      <ul className="flex flex-col gap-2">
         {tasks.map((task) => (
           <TaskLine key={task.path} task={task} columns={columns} colors={colors} today={today}>
             {!task.dated && <Undated label={messages.pinned.undatedArrival} />}
           </TaskLine>
         ))}
       </ul>
-    </section>
+    </DaySection>
   );
 }
