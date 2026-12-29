@@ -1,5 +1,6 @@
 import { NoteLink } from './context';
 import { dayLabel } from './day-label';
+import { DaySection } from './DaySection';
 import type { Messages } from './i18n/fr';
 import type { TrackedTask } from './model';
 import { historyByDay } from './task-days';
@@ -10,11 +11,8 @@ export function HistoryView({ tasks, today, messages }: { tasks: TrackedTask[]; 
   return (
     <div className="flex flex-col gap-10">
       {days.map((day) => (
-        <section key={day.day} aria-label={dayLabel(day.day, today, messages)}>
-          <h2 className="font-grotesk text-22 font-bold first-letter:uppercase">
-            {dayLabel(day.day, today, messages)}
-          </h2>
-          <ul className="card dotted-rows mt-3 px-4 py-1.5 *:last:border-b-0">
+        <DaySection key={day.day} label={dayLabel(day.day, today, messages)}>
+          <ul className="card dotted-rows px-4 py-1.5 *:last:border-b-0">
             {day.entries.map((entry, order) => (
               <li key={`${entry.path}-${order}`} className="py-1.5">
                 <span className="font-grotesk font-bold">{messages.pinned.field(entry.status)}</span>{' '}
@@ -23,7 +21,7 @@ export function HistoryView({ tasks, today, messages }: { tasks: TrackedTask[]; 
               </li>
             ))}
           </ul>
-        </section>
+        </DaySection>
       ))}
     </div>
   );

@@ -63,6 +63,51 @@ describe('Page', () => {
     expect(screen.getByText(fr.pinned.noMatch)).toBeTruthy();
   });
 
+  const dayFolds = () => within(screen.getByRole('main')).getAllByRole('button', { name: /décembre/ });
+  const isUnfolded = (fold: HTMLElement) => {
+    const content = document.getElementById(fold.getAttribute('aria-controls') ?? '');
+    return fold.getAttribute('aria-expanded') === 'true' && content?.hasAttribute('inert') === false;
+  };
+  const twoDays = {
+    statuses: ['Lead'],
+    notes: [
+      note('Ana', { status: 'Lead', history: ['2026-12-10 Lead'] }),
+      note('Bo', { status: 'Lead', history: ['2026-12-08 Lead'] }),
+    ],
+  };
+
+  it('folds every arrival day at first, and unfolds the one clicked alone', async () => {
+    const { user } = renderPage(twoDays);
+    expect(dayFolds().map((fold) => fold.textContent)).toEqual([
+      expect.stringContaining('jeudi 10 décembre · 1 arrivée'),
+      expect.stringContaining('mardi 8 décembre · 1 arrivée'),
+    ]);
+    expect(dayFolds().map(isUnfolded)).toEqual([false, false]);
+    await user.click(dayFolds()[0]!);
+    expect(dayFolds().map(isUnfolded)).toEqual([true, false]);
+    expect(screen.getByRole('button', { name: fr.pinned.details('Ana') }).getAttribute('aria-expanded')).toBe('false');
+    await user.click(dayFolds()[0]!);
+    expect(dayFolds().map(isUnfolded)).toEqual([false, false]);
+  });
+
+  it('folds every day of the history at first, and unfolds the one clicked alone', async () => {
+    const { user } = renderPage(twoDays);
+    await user.click(screen.getByRole('button', { name: fr.pinned.views.history }));
+    expect(dayFolds().map(isUnfolded)).toEqual([false, false]);
+    await user.click(dayFolds()[1]!);
+    expect(dayFolds().map(isUnfolded)).toEqual([false, true]);
+  });
+
+  it('keeps a day unfolded when the folder is read again', async () => {
+    const { user, readAgain } = renderPage(twoDays);
+    await user.click(dayFolds()[0]!);
+    readAgain({
+      ...twoDays,
+      notes: [...twoDays.notes, note('Cleo', { status: 'Lead', history: ['2026-12-11 Lead'] })],
+    });
+    expect(dayFolds().map(isUnfolded)).toEqual([false, true, false]);
+  });
+
   it('filters by the statuses counted, and moves a task to any', () => {
     renderPage({ statuses: ['To do', 'In progress', 'Done', 'Lead'], notes: [note('Ana', { status: 'Lead' })] });
     const options = (name: string) =>

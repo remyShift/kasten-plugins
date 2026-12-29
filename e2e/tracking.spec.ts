@@ -8,13 +8,15 @@ const shown = (page: Page) =>
 function days(main: Locator) {
   return main.locator('section').evaluateAll((sections) =>
     sections.map((section) => ({
-      day: section.querySelector('h2')?.textContent?.trim(),
+      day: section.querySelector('h2 [aria-hidden] + span')?.textContent?.trim(),
       lines: [...section.querySelectorAll('li')].map((item) => item.textContent?.replace(/\s+/g, ' ').trim()),
     })),
   );
 }
 
 const viewText = async (main: Locator) => (await main.locator('nav + div').innerText()).replace(/\s+/g, ' ').trim();
+
+const unfold = (main: Locator, day: RegExp) => main.getByRole('button', { name: day }).click();
 
 const counts = (main: Locator) =>
   main.getByRole('list', { name: 'Tâches par statut' }).getByRole('listitem').allTextContents();
@@ -39,6 +41,24 @@ test('the plugin shows the offers of its folder by the day they arrived, and cou
     expect.stringContaining('Initech - Node developer'),
   ]);
   expect(await counts(frame)).toEqual(['Found : 1', 'Applied : 1', 'Followed up : 0', 'Interview : 1', 'Rejected : 0']);
+});
+
+test('every day is folded at first, and a click on its heading unfolds it alone, then folds it back', async ({
+  page,
+}) => {
+  await page.goto('/plugins/tracking');
+  await shown(page);
+  const frame = plugin(page).locator('main');
+  const globex = frame.getByRole('link', { name: 'Globex - Fullstack engineer' });
+  const acme = frame.getByRole('link', { name: 'Acme - Frontend developer' });
+  await expect(globex).toBeHidden();
+  await expect(acme).toBeHidden();
+  await unfold(frame, /jeudi 10 décembre/);
+  await expect(globex).toBeVisible();
+  await expect(acme).toBeHidden();
+  await expect(frame.getByRole('button', { name: 'Détails de Globex' })).toHaveAttribute('aria-expanded', 'false');
+  await unfold(frame, /jeudi 10 décembre/);
+  await expect(globex).toBeHidden();
 });
 
 test('the plugin shows every status change day by day, and the offers due for a follow-up', async ({ page }) => {
@@ -69,8 +89,9 @@ test("a task's note opens in Kasten, and its offer's address in a new tab", asyn
   await page.goto('/plugins/tracking');
   await shown(page);
   const frame = plugin(page);
+  await unfold(frame.locator('main'), /mardi 8 décembre/);
   const opened = page.context().waitForEvent('page');
-  await frame.getByRole('link', { name: 'link ↗' }).first().click();
+  await frame.getByRole('link', { name: 'link ↗' }).click();
   const tab = await opened;
   await tab.waitForLoadState();
   expect(tab.url()).toMatch(/^https:\/\/example\.com\/jobs\//);
