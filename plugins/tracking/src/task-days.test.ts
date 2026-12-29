@@ -14,7 +14,7 @@ const task = (title: string, properties: Properties, modified = '2026-12-12'): D
   path: `Jobs/${title}.md`,
   title,
   status: String(properties.status),
-  properties,
+  history: historyEntries(properties.history, 'YYYY-MM-DD'),
   modified,
 });
 
@@ -32,18 +32,22 @@ describe('days', () => {
 
 describe('a task history', () => {
   it('reads the dated entries the app writes, in order, and skips anything else', () => {
-    const acme = task('Acme', {
-      status: 'Applied',
-      history: ['2026-12-08 Found', 'not dated', '2026-12-09  Followed up ', '2026-12-10', '2026-13-01 Bad'],
-    });
-    expect(historyEntries(acme)).toEqual([
+    const history = ['2026-12-08 Found', 'not dated', '2026-12-09  Followed up ', '2026-12-10', '2026-13-01 Bad', 7];
+    expect(historyEntries(history, 'YYYY-MM-DD')).toEqual([
       { day: '2026-12-08', status: 'Found' },
       { day: '2026-12-09', status: 'Followed up' },
     ]);
-    expect(historyEntries(task('Solo', { status: 'Found', history: '2026-12-08 Found' }))).toEqual([
+    expect(historyEntries('2026-12-08 Found', 'YYYY-MM-DD')).toEqual([{ day: '2026-12-08', status: 'Found' }]);
+    expect(historyEntries(undefined, 'YYYY-MM-DD')).toEqual([]);
+  });
+
+  it('reads the entries in the format it is given and in YYYY-MM-DD, in one list too', () => {
+    const history = ['2026-12-08 Found', '09-12-2026 Applied', '31-02-2026 Bad', '12/10/2026 Other'];
+    expect(historyEntries(history, 'DD-MM-YYYY')).toEqual([
       { day: '2026-12-08', status: 'Found' },
+      { day: '2026-12-09', status: 'Applied' },
     ]);
-    expect(historyEntries(task('None', { status: 'Found' }))).toEqual([]);
+    expect(historyEntries(['12/10/2026 Found'], 'MM/DD/YYYY')).toEqual([{ day: '2026-12-10', status: 'Found' }]);
   });
 });
 

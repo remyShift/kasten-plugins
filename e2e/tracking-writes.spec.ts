@@ -5,7 +5,7 @@ const FILE = '.cache-e2e/vault/Projects/Job search/Globex - Fullstack engineer.m
 
 const datesIn = (note: string) => ({
   interview: /^interview: (.*)$/m.exec(note)?.[1],
-  history: note.match(/^  - \d{4}-\d{2}-\d{2} .*$/gm),
+  history: note.match(/^  - [\d-]{10} .*$/gm),
 });
 
 test('a status changed from the tab is written to the note, dated in its history, and then the day of the interview', async ({
@@ -19,7 +19,7 @@ test('a status changed from the tab is written to the note, dated in its history
   await select.selectOption('Interview');
   await expect(select).toHaveValue('Interview');
   await expect.poll(() => readFileSync(FILE, 'utf8')).toMatch(/^---\nstatus: Interview\n/);
-  expect(readFileSync(FILE, 'utf8')).toMatch(/  - \d{4}-\d{2}-\d{2} Interview\n/);
+  expect(readFileSync(FILE, 'utf8')).toMatch(/  - [\d-]{10} Interview\n/);
 
   const { history } = datesIn(readFileSync(FILE, 'utf8'));
   const day = plugin.getByLabel('interview de Globex - Fullstack engineer');

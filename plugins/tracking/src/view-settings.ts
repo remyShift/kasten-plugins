@@ -13,6 +13,8 @@ export interface PinnedViewSettings {
   dates: Record<string, string>;
   /** How those dates are written in the notes, in date tokens. */
   dateFormat: string;
+  /** Kasten writes the histories in the vault's format, whatever the project note names for its own dates. */
+  historyFormat: string;
   colors: Record<string, StatusColor>;
 }
 
@@ -20,12 +22,17 @@ const DEFAULT_VIEW: PinnedView = 'arrivals';
 const isPinnedView = (value: PropertyValue | undefined): value is PinnedView =>
   typeof value === 'string' && (PINNED_VIEWS as readonly string[]).includes(value);
 
-export function pinnedViewSettings(properties: Properties | undefined): PinnedViewSettings {
+export function pinnedViewSettings(properties: Properties | undefined, vaultFormat?: string): PinnedViewSettings {
+  const own = [properties?.dateFormat].filter(isDateFormat);
+  const vault = [vaultFormat].filter(isDateFormat);
+  const isNotIso = (format: string) => format !== ISO_DAY_FORMAT;
   return {
     view: isPinnedView(properties?.view) ? properties.view : DEFAULT_VIEW,
     followUp: followUpOf(properties?.followUp),
     dates: datesOf(properties?.dates),
-    dateFormat: dateFormatOf(properties?.dateFormat),
+    dateFormat: [...own, ...vault][0] ?? ISO_DAY_FORMAT,
+    // `YYYY-MM-DD` is read anyway: it leaves the place to the other one.
+    historyFormat: [...vault, ...own].find(isNotIso) ?? ISO_DAY_FORMAT,
     colors: columnColorsOf(properties?.colors),
   };
 }
@@ -39,8 +46,8 @@ function datesOf(value: PropertyValue | undefined): Record<string, string> {
   return Object.fromEntries(settingsByStatus(value).filter(([, property]) => !APP_PROPERTIES.has(property)));
 }
 
-function dateFormatOf(value: PropertyValue | undefined): string {
-  return typeof value === 'string' && value !== '' && isDayFormat(value) ? value : ISO_DAY_FORMAT;
+function isDateFormat(value: PropertyValue | undefined): value is string {
+  return typeof value === 'string' && value !== '' && isDayFormat(value);
 }
 
 /** Split at the last colon, since a status may hold one. */

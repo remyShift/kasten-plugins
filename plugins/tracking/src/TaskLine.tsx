@@ -6,7 +6,7 @@ import { colorOf } from './colors';
 import type { TrackedTask } from './model';
 import { StatusSelect } from './StatusSelect';
 import { TaskDate } from './TaskDate';
-import { historyEntries, type HistoryEntry } from './task-days';
+import type { HistoryEntry } from './task-days';
 import type { PropertyValue } from './vault-types';
 
 const WEB_ADDRESS = /^https?:\/\/\S+$/;
@@ -23,7 +23,7 @@ export function TaskLine({ task, columns, colors, today, children }: TaskLinePro
   const detailsId = useId();
   const [open, setOpen] = useState(false);
   const properties = filterableProperties([task]);
-  const history = historyEntries(task);
+  const { history } = task;
   const fold = properties.length > 0 || history.length > 0 ? { open, detailsId, toggle: () => setOpen(!open) } : null;
   return (
     <li

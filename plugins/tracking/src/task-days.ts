@@ -1,8 +1,9 @@
-import { formatDate } from './dates';
+import { formatDate, ISO_DAY_FORMAT, isoDayOf } from './dates';
 import type { PropertyValue, Task } from './vault-types';
 import { compareText } from './text-order';
 
-export type DatedTask = Pick<Task, 'path' | 'title' | 'status' | 'properties'> & {
+export type DatedTask = Pick<Task, 'path' | 'title' | 'status'> & {
+  history: HistoryEntry[];
   modified: string;
 };
 
@@ -31,11 +32,11 @@ export interface FollowUp<T extends DatedTask = DatedTask> {
 }
 
 const MS_PER_DAY = 86_400_000;
-const ENTRY = /^(\d{4})-(\d{2})-(\d{2})\s+(\S.*)$/;
+const ENTRY = /^(\S+)\s+(\S.*)$/;
 
 export function arrivalsByDay<T extends DatedTask>(tasks: T[]): { day: string; tasks: ArrivedTask<T>[] }[] {
   const arrived = tasks.map((task): ArrivedTask<T> => {
-    const first = historyEntries(task)[0];
+    const [first] = task.history;
     return { ...task, arrived: first?.day ?? task.modified, dated: first !== undefined };
   });
   return groupByDay(arrived, (task) => task.arrived).map(({ day, items }) => ({ day, tasks: items.toSorted(byTitle) }));
@@ -59,7 +60,7 @@ export function followUpsDue<T extends DatedTask>(
     .flatMap((task) => {
       const limit = rules[task.status];
       if (limit === undefined) return [];
-      const last = historyEntries(task).at(-1);
+      const last = task.history.at(-1);
       const dated = last?.status === task.status;
       const since = dated ? last.day : task.modified;
       const days = daysBetween(since, today);
@@ -70,8 +71,7 @@ export function followUpsDue<T extends DatedTask>(
 
 /** A status that is not the last history entry was changed outside the app, on the day the note was modified. */
 function statusChanges(task: DatedTask) {
-  const entries = historyEntries(task);
-  const { path, title } = task;
+  const { path, title, history: entries } = task;
   const changes = entries.map((entry, order) => ({
     day: entry.day,
     order,
@@ -84,10 +84,11 @@ function statusChanges(task: DatedTask) {
   return [...changes, { day: task.modified, order: entries.length, path, title, status: task.status, dated: false }];
 }
 
-export function historyEntries(task: Pick<Task, 'properties'>): HistoryEntry[] {
-  return asList(task.properties.history).flatMap((item) => {
-    const entry = typeof item === 'string' ? parseEntry(item.trim()) : null;
-    return entry ? [entry] : [];
+export function historyEntries(history: PropertyValue | undefined, format: string): HistoryEntry[] {
+  return asList(history).flatMap((item) => {
+    const [, written = '', status = ''] = typeof item === 'string' ? (ENTRY.exec(item.trim()) ?? []) : [];
+    const day = isoDayOf(written, format);
+    return day ? [{ day, status }] : [];
   });
 }
 
@@ -96,7 +97,7 @@ export function daysBetween(from: string, to: string): number {
 }
 
 export function localDay(date: Date): string {
-  return formatDate(date, 'YYYY-MM-DD');
+  return formatDate(date, ISO_DAY_FORMAT);
 }
 
 function groupByDay<T>(items: T[], dayOf: (item: T) => string): { day: string; items: T[] }[] {
@@ -115,16 +116,6 @@ function groupByDay<T>(items: T[], dayOf: (item: T) => string): { day: string; i
 function asList(value: PropertyValue | undefined): PropertyValue[] {
   if (value === undefined) return [];
   return Array.isArray(value) ? value : [value];
-}
-
-/** Null for a day that does not exist, which `Date.UTC` would roll over into the next month. */
-function parseEntry(text: string): HistoryEntry | null {
-  const match = ENTRY.exec(text);
-  if (!match) return null;
-  const [, year, month, day, status = ''] = match;
-  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-  if (date.getUTCMonth() !== Number(month) - 1 || date.getUTCDate() !== Number(day)) return null;
-  return { day: `${year}-${month}-${day}`, status: status.trim() };
 }
 
 function byTitle(left: { title: string }, right: { title: string }): number {
