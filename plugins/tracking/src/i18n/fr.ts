@@ -24,12 +24,8 @@ export const fr = {
     missingColumns: (note: string, columns: string[]) =>
       `Les colonnes, dans l’ordre, se règlent dans ${note} avec une propriété columns ; sans elle : ${columns.join(', ')}.`,
     filtersLabel: 'Filtres',
-    statusFilter: 'Statut',
-    allStatuses: 'Tous',
-    propertyFilter: 'Propriété',
-    noProperty: 'Aucune',
-    valueFilter: 'Valeur',
-    allValues: 'Toutes',
+    search: 'Chercher dans les fiches',
+    searchHint: 'Cherche une ville, un nom…',
     shown: (count: number, total: number) =>
       count === total ? `${total} tâche${total > 1 ? 's' : ''}` : `${count} sur ${total}`,
     noMatch: 'Rien ne passe ces filtres. Desserre un peu.',

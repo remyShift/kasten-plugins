@@ -89,11 +89,11 @@ it('shows the folder, unfolds a task and opens its note', async () => {
 it('shows a change its host tells of, the filter and the open task kept', async () => {
   const { inside, user, write, statusOf } = await mount({ Acme: { status: 'Found', city: 'Lyon' } });
   await user.click(inside.getByRole('button', { name: en.pinned.details('Acme') }));
-  await user.selectOptions(inside.getByRole('combobox', { name: en.pinned.statusFilter }), 'Found');
+  await user.click(inside.getByRole('button', { name: 'Found: 1' }));
   await write('Bolt', { status: 'Found' });
   expect(statusOf('Bolt').value).toBe('Found');
   expect(inside.getByRole('button', { name: en.pinned.details('Acme') }).getAttribute('aria-expanded')).toBe('true');
-  expect(inside.getByRole('combobox', { name: en.pinned.statusFilter })).toHaveProperty('value', 'Found');
+  expect(inside.getByRole('button', { name: 'Found: 2' }).getAttribute('aria-pressed')).toBe('true');
 });
 
 it('changes a status without looping on its own write', async () => {

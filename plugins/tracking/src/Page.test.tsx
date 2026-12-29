@@ -53,14 +53,87 @@ describe('Page', () => {
     expect(screen.queryByText(fr.pinned.withoutStatusHint)).toBeNull();
   });
 
+  const statusButton = (status: string) =>
+    within(screen.getByRole('list', { name: fr.pinned.countsLabel })).getByRole('button', {
+      name: new RegExp(`^${status} :`),
+    });
+  const arrivals = () => screen.queryAllByRole('link', { hidden: true }).map((link) => link.textContent);
+  const threeLeads = {
+    statuses: ['Lead', 'Won', 'Lost'],
+    notes: [
+      note('Ana', { status: 'Lead', city: 'Lyon', history: ['2026-12-10 Lead'] }),
+      note('Bo', { status: 'Won', city: 'Lyon', history: ['2026-12-08 Lead', '2026-12-09 Won'] }),
+      note('Cleo', { status: 'Lead', city: 'Paris', history: ['2026-12-07 Lead'] }),
+      note('Dan', { status: 'Lead', city: 'Paris', history: ['2026-12-06 Lead'] }),
+    ],
+  };
+
+  it('keeps the tasks of the status clicked, and gives them all back on a second click', async () => {
+    const { user } = renderPage(threeLeads);
+    expect(arrivals()).toEqual(['Ana', 'Bo', 'Cleo', 'Dan']);
+    await user.click(statusButton('Won'));
+    expect(statusButton('Won').getAttribute('aria-pressed')).toBe('true');
+    expect(arrivals()).toEqual(['Bo']);
+    expect(screen.getByText(fr.pinned.shown(1, 4))).toBeTruthy();
+    await user.click(statusButton('Lead'));
+    expect(arrivals(), 'one status at a time').toEqual(['Ana', 'Cleo', 'Dan']);
+    await user.click(statusButton('Lead'));
+    expect(arrivals()).toEqual(['Ana', 'Bo', 'Cleo', 'Dan']);
+  });
+
+  it('offers no filter by a status no task has', () => {
+    renderPage(threeLeads);
+    expect(statusButton('Lost')).toHaveProperty('disabled', true);
+    expect(statusButton('Won')).toHaveProperty('disabled', false);
+  });
+
+  it('filters the history and the follow-ups too, and keeps the filter from one view to the next', async () => {
+    const { user } = renderPage({
+      ...threeLeads,
+      notes: [...threeLeads.notes, note('Clients', { followUp: ['Lead: 1'] })],
+    });
+    await user.click(screen.getByRole('button', { name: fr.pinned.views.history }));
+    await user.click(statusButton('Won'));
+    expect(arrivals(), 'every change of the tasks kept').toEqual(['Fiche du projet', 'Bo', 'Bo']);
+    const followUps = screen.getByRole('button', { name: new RegExp(fr.pinned.views.followUps) });
+    expect(followUps.textContent).toContain('0');
+    await user.click(followUps);
+    expect(screen.getByText(fr.pinned.noMatch)).toBeTruthy();
+    await user.click(statusButton('Won'));
+    expect(arrivals()).toEqual(['Fiche du projet', 'Dan', 'Cleo', 'Ana']);
+  });
+
+  it('keeps the tasks that hold the words typed, and says when none does', async () => {
+    const { user } = renderPage(threeLeads);
+    const search = screen.getByRole('searchbox', { name: fr.pinned.search });
+    await user.type(search, 'paris');
+    expect(arrivals()).toEqual(['Cleo', 'Dan']);
+    await user.type(search, ' seoul');
+    expect(screen.getByText(fr.pinned.noMatch)).toBeTruthy();
+    await user.clear(search);
+    expect(arrivals()).toHaveLength(4);
+  });
+
+  it('gives buttons to a property with few values, on top of the status', async () => {
+    const { user } = renderPage(threeLeads);
+    const cities = within(screen.getByRole('group', { name: 'city' }));
+    await user.click(cities.getByRole('button', { name: 'Lyon' }));
+    expect(arrivals()).toEqual(['Ana', 'Bo']);
+    await user.click(statusButton('Lead'));
+    expect(arrivals()).toEqual(['Ana']);
+    await user.click(cities.getByRole('button', { name: 'Lyon' }));
+    expect(arrivals()).toEqual(['Ana', 'Cleo', 'Dan']);
+  });
+
   it('keeps filtering by a default column once its last task has moved away', async () => {
     const statuses = ['To do', 'In progress', 'Done'];
     const { user, readAgain } = renderPage({ statuses, notes: [note('Ana', { status: 'To do' })] });
-    const filter = () => screen.getByRole('combobox', { name: fr.pinned.statusFilter });
-    await user.selectOptions(filter(), 'To do');
+    await user.click(statusButton('To do'));
     readAgain({ statuses, notes: [note('Ana', { status: 'In progress' })] });
-    expect(filter()).toHaveProperty('value', 'To do');
+    expect(statusButton('To do').getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText(fr.pinned.noMatch)).toBeTruthy();
+    await user.click(statusButton('To do'));
+    expect(arrivals()).toEqual(['Ana']);
   });
 
   const dayFolds = () => within(screen.getByRole('main')).getAllByRole('button', { name: /décembre/ });
@@ -110,11 +183,9 @@ describe('Page', () => {
 
   it('filters by the statuses counted, and moves a task to any', () => {
     renderPage({ statuses: ['To do', 'In progress', 'Done', 'Lead'], notes: [note('Ana', { status: 'Lead' })] });
-    const options = (name: string) =>
-      within(screen.getByRole('combobox', { name }))
-        .getAllByRole('option')
-        .map((option) => option.textContent);
-    expect(options(fr.pinned.statusFilter)).toEqual([fr.pinned.allStatuses, 'Lead']);
-    expect(options(fr.pinned.statusOf('Ana'))).toEqual(['To do', 'In progress', 'Done', 'Lead']);
+    const counted = within(screen.getByRole('list', { name: fr.pinned.countsLabel })).getAllByRole('button');
+    expect(counted.map((button) => button.textContent)).toEqual(['Lead : 1']);
+    const statuses = within(screen.getByRole('combobox', { name: fr.pinned.statusOf('Ana') })).getAllByRole('option');
+    expect(statuses.map((option) => option.textContent)).toEqual(['To do', 'In progress', 'Done', 'Lead']);
   });
 });
