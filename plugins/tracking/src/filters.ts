@@ -42,6 +42,10 @@ export function propertyChoices(tasks: Filterable[]): PropertyChoice[] {
   });
 }
 
+export function isFiltering({ status, choices, text }: TaskFilter): boolean {
+  return status !== null || Object.keys(choices).length > 0 || text.trim() !== '';
+}
+
 export function filterTasks<T extends Filterable>(tasks: T[], { status, choices, text }: TaskFilter): T[] {
   const words = plain(text).split(/\s+/).filter(Boolean);
   return tasks.filter(

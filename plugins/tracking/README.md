@@ -8,7 +8,7 @@ A plugin for [Kasten](https://github.com/remyShift/kasten). On Kasten's settings
 - **History**: every status change of every task, day by day, read from `history`. A status changed outside the app has no entry: it shows on the day the note was last modified, marked `≈`.
 - **Follow-ups**, offered once the project note sets `followUp`: the tasks still in one of its statuses after that many days, counted from the last entry of their `history` when it names that status, else from the day the note was last modified (no history, or a status changed outside the app).
 
-In the first two views every day is folded at first: a click on its heading unfolds what it holds.
+In the first two views every day is folded at first: a click on its heading unfolds what it holds. While a filter is on, the days it keeps are unfolded, and can still be folded; once the last one is off, the days go back to how they were.
 
 Three filters narrow every view, together. A click on a status count keeps its tasks, a second one gives them all back. The search keeps the tasks whose title or own properties (all but `status`, `history` and `parent`) hold every word typed, whatever the case and the accents. And a property that sorts the tasks in a few groups, a category for instance, has a button for each of its values: at least half of the tasks have it, with two to eight values, each used twice on average.
 

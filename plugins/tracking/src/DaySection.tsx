@@ -1,15 +1,16 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 interface DaySectionProps {
   label: string;
   count?: string;
+  open: boolean;
+  onToggle: () => void;
   children: ReactNode;
 }
 
 /** Its group is named: a task inside unfolds on `group-data-open`, which any unnamed group above it would trigger. */
-export function DaySection({ label, count, children }: DaySectionProps) {
+export function DaySection({ label, count, open, onToggle, children }: DaySectionProps) {
   const contentId = useId();
-  const [open, setOpen] = useState(false);
   return (
     <section aria-label={label} data-open={open || undefined} className="group/day">
       <h2 className="font-grotesk text-22 font-bold">
@@ -17,7 +18,7 @@ export function DaySection({ label, count, children }: DaySectionProps) {
           type="button"
           aria-expanded={open}
           aria-controls={contentId}
-          onClick={() => setOpen(!open)}
+          onClick={onToggle}
           className="flex w-full cursor-pointer items-baseline gap-2 text-left"
         >
           <Chevron />
