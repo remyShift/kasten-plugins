@@ -18,10 +18,10 @@
       "author": "remyShift",
       "description": "A small CRM over one folder: job offers, clients or leads by the day they arrived, their status history and the follow-ups due.",
       "repository": "https://github.com/remyShift/kasten-plugins",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "apiVersion": 1,
-      "archive": "https://github.com/remyShift/kasten-plugins/releases/download/tracking-v1.3.0/tracking.tar.gz",
-      "hash": "38e4011e0164efe9ad9ff681538b92ba4a8bf975e74f66167fedcf3473e50ad2"
+      "archive": "https://github.com/remyShift/kasten-plugins/releases/download/tracking-v1.4.0/tracking.tar.gz",
+      "hash": "10a6edd2a4a669aec933ac6c37b625a3d3f9a2bf805c1cfd65947f320bfe9b48"
     }
   ]
 }
