@@ -1,7 +1,7 @@
 {
   "id": "tracking",
   "name": "Tracking",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "apiVersion": 1,
   "contributions": [{ "type": "tab", "entry": "index.html" }]
 }
