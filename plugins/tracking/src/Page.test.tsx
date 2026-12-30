@@ -181,6 +181,104 @@ describe('Page', () => {
     expect(dayFolds().map(isUnfolded)).toEqual([false, true, false]);
   });
 
+  describe('with a filter', () => {
+    const searchBox = () => screen.getByRole('searchbox', { name: fr.pinned.search });
+    const unfoldedDays = () =>
+      dayFolds()
+        .filter(isUnfolded)
+        .map((fold) => /\d+ décembre/.exec(fold.textContent)?.[0]);
+
+    it('unfolds the days a search keeps, and folds them back once it is emptied', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.type(searchBox(), 'paris');
+      expect(dayFolds()).toHaveLength(2);
+      expect(unfoldedDays()).toEqual(['7 décembre', '6 décembre']);
+      await user.clear(searchBox());
+      expect(dayFolds()).toHaveLength(4);
+      expect(unfoldedDays()).toEqual([]);
+    });
+
+    it('unfolds the days of the history too', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.click(screen.getByRole('button', { name: fr.pinned.views.history }));
+      await user.type(searchBox(), 'bo');
+      expect(unfoldedDays()).toEqual(['9 décembre', '8 décembre']);
+      await user.clear(searchBox());
+      expect(unfoldedDays()).toEqual([]);
+    });
+
+    it('gives back the days unfolded before it, whether they had a match or not', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.click(dayFolds()[0]!);
+      await user.click(dayFolds()[2]!);
+      await user.type(searchBox(), 'paris');
+      expect(unfoldedDays()).toEqual(['7 décembre', '6 décembre']);
+      await user.clear(searchBox());
+      expect(unfoldedDays()).toEqual(['10 décembre', '7 décembre']);
+    });
+
+    it('gives them back after a search that found nothing', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.click(dayFolds()[0]!);
+      await user.type(searchBox(), 'seoul');
+      expect(screen.getByText(fr.pinned.noMatch)).toBeTruthy();
+      await user.clear(searchBox());
+      expect(unfoldedDays()).toEqual(['10 décembre']);
+    });
+
+    it('lets a day be folded by hand, which more words keep and the end of the search forgets', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.click(dayFolds()[2]!);
+      await user.type(searchBox(), 'par');
+      await user.click(dayFolds()[0]!);
+      expect(unfoldedDays()).toEqual(['6 décembre']);
+      await user.type(searchBox(), 'is');
+      expect(unfoldedDays()).toEqual(['6 décembre']);
+      await user.click(dayFolds()[0]!);
+      expect(unfoldedDays(), 'and unfolded again').toEqual(['7 décembre', '6 décembre']);
+      await user.click(dayFolds()[0]!);
+      await user.clear(searchBox());
+      expect(unfoldedDays(), 'as before the search').toEqual(['7 décembre']);
+      await user.type(searchBox(), 'paris');
+      expect(unfoldedDays(), 'a new search starts afresh').toEqual(['7 décembre', '6 décembre']);
+    });
+
+    it('unfolds nothing for spaces alone', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.type(searchBox(), '  ');
+      expect(unfoldedDays()).toEqual([]);
+    });
+
+    it('does the same for a status, and gives back a day it emptied', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.click(dayFolds()[0]!);
+      await user.click(statusButton('Won'));
+      expect(unfoldedDays()).toEqual(['8 décembre']);
+      await user.click(statusButton('Won'));
+      expect(unfoldedDays()).toEqual(['10 décembre']);
+    });
+
+    it('does the same for the value of a property', async () => {
+      const { user } = renderPage(threeLeads);
+      const lyon = within(screen.getByRole('group', { name: 'city' })).getByRole('button', { name: 'Lyon' });
+      await user.click(lyon);
+      expect(unfoldedDays()).toEqual(['10 décembre', '8 décembre']);
+      await user.click(lyon);
+      expect(unfoldedDays()).toEqual([]);
+    });
+
+    it('waits for the last filter to be taken off before it folds the days back', async () => {
+      const { user } = renderPage(threeLeads);
+      await user.click(statusButton('Lead'));
+      await user.type(searchBox(), 'paris');
+      await user.click(dayFolds()[0]!);
+      await user.clear(searchBox());
+      expect(unfoldedDays(), 'the day folded by hand stays so').toEqual(['10 décembre', '6 décembre']);
+      await user.click(statusButton('Lead'));
+      expect(unfoldedDays()).toEqual([]);
+    });
+  });
+
   it('filters by the statuses counted, and moves a task to any', () => {
     renderPage({ statuses: ['To do', 'In progress', 'Done', 'Lead'], notes: [note('Ana', { status: 'Lead' })] });
     const counted = within(screen.getByRole('list', { name: fr.pinned.countsLabel })).getAllByRole('button');

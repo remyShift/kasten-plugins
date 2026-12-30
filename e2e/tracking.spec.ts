@@ -97,6 +97,7 @@ test('a click on a status or a word in the search narrows every view, and a seco
   await expect(applied).toHaveAttribute('aria-pressed', 'true');
   await expect(frame.getByText('1 sur 3')).toBeVisible();
   expect(await offers()).toEqual(['Acme - Frontend developer']);
+  await expect(frame.getByRole('link', { name: 'Acme - Frontend developer' }), 'its day unfolded').toBeVisible();
   await expect(frame.getByRole('button', { name: 'Rejected : 0' })).toBeDisabled();
   await frame.getByRole('button', { name: 'Historique' }).click();
   expect((await days(frame)).flatMap(({ lines }) => lines)).toEqual([
@@ -108,6 +109,26 @@ test('a click on a status or a word in the search narrows every view, and a seco
   await frame.getByRole('searchbox', { name: 'Chercher dans les fiches' }).fill('GLOBEX lyon');
   await expect(frame.getByText('1 sur 3')).toBeVisible();
   expect(await offers()).toEqual(['Globex - Fullstack engineer']);
+});
+
+test('a search unfolds the days with a match, and once emptied gives back those unfolded before it', async ({
+  page,
+}) => {
+  await page.goto('/plugins/tracking');
+  await shown(page);
+  const frame = plugin(page).locator('main');
+  const search = frame.getByRole('searchbox', { name: 'Chercher dans les fiches' });
+  const globex = frame.getByRole('link', { name: 'Globex - Fullstack engineer' });
+  const acme = frame.getByRole('link', { name: 'Acme - Frontend developer' });
+  await unfold(frame, /mardi 8 décembre/);
+  await search.fill('globex');
+  await expect(globex).toBeVisible();
+  await expect(acme).toHaveCount(0);
+  await unfold(frame, /jeudi 10 décembre/);
+  await expect(globex, 'folded by hand').toBeHidden();
+  await search.fill('');
+  await expect(acme).toBeVisible();
+  await expect(globex).toBeHidden();
 });
 
 test("a task's note opens in Kasten, and its offer's address in a new tab", async ({ page }) => {

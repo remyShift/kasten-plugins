@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ArrivalsView } from './ArrivalsView';
 import { NoteLink, usePlugin } from './context';
-import { filterTasks } from './filters';
+import { filterTasks, isFiltering } from './filters';
 import { FollowUpsView } from './FollowUpsView';
 import { HistoryView } from './HistoryView';
 import type { Messages } from './i18n/fr';
 import { pickView, type Tracking } from './model';
+import { NoMatch } from './NoMatch';
 import { localDay } from './task-days';
 import { FilterBar, StatusButtons, useTaskFilters, type Filters } from './TaskFilters';
 import type { PinnedView } from './view-settings';
@@ -95,15 +96,15 @@ function PageBody({ view, onView, today, ...parts }: PageParts & ViewProps & { o
   const tasks = filterTasks(tracking.tasks, filters.filter);
   const followUps = tracking.followUps.filter(({ task }) => tasks.includes(task));
   const kept = { ...tracking, tasks, followUps };
-  const hidesAll = tasks.length === 0 || (view === 'followUps' && isEmptied(tracking.followUps, followUps));
+  const hidesFollowUps = tasks.length === 0 || isEmptied(tracking.followUps, followUps);
   return (
     <>
       <ViewButtons {...parts} tracking={kept} current={view} onView={onView} />
       <FilterBar filters={filters} shown={tasks.length} total={tracking.tasks.length} />
-      {hidesAll ? (
-        <p className="card px-5 py-4">{messages.pinned.noMatch}</p>
+      {view === 'followUps' && hidesFollowUps ? (
+        <NoMatch />
       ) : (
-        <View tracking={kept} messages={messages} view={view} today={today} />
+        <View tracking={kept} messages={messages} view={view} today={today} filtering={isFiltering(filters.filter)} />
       )}
     </>
   );
@@ -111,10 +112,17 @@ function PageBody({ view, onView, today, ...parts }: PageParts & ViewProps & { o
 
 const isEmptied = (all: unknown[], kept: unknown[]) => all.length > 0 && kept.length === 0;
 
-function View({ tracking, messages, view, today }: Pick<PageParts, 'tracking' | 'messages'> & ViewProps) {
+function View({
+  tracking,
+  messages,
+  view,
+  today,
+  filtering,
+}: Pick<PageParts, 'tracking' | 'messages'> & ViewProps & { filtering: boolean }) {
   const { tasks, columns, colors } = tracking;
-  if (view === 'arrivals') return <ArrivalsView tasks={tasks} columns={columns} colors={colors} today={today} />;
-  if (view === 'history') return <HistoryView tasks={tasks} today={today} messages={messages} />;
+  if (view === 'arrivals')
+    return <ArrivalsView tasks={tasks} columns={columns} colors={colors} today={today} filtering={filtering} />;
+  if (view === 'history') return <HistoryView tasks={tasks} today={today} messages={messages} filtering={filtering} />;
   return (
     <FollowUpsView
       followUps={tracking.followUps}
